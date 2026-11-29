@@ -1,6 +1,6 @@
 ---
 name: sanity-best-practices
-description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, event-driven content automation, building links that open a document or field in Sanity Studio, or when reviewing and fixing a Sanity codebase.
+description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, event-driven content automation, building links that open a document or field in Sanity Studio, minting Sanity API or robot tokens, or when reviewing and fixing a Sanity codebase.
 ---
 
 # Sanity Best Practices
@@ -44,6 +44,15 @@ Reference these guidelines when:
 - Encode the `path` value with `encodeURIComponent`. Studio splits each parameter on `=`, so an unencoded `body[_key=="abc"]` is cut short at `body[_key` and the link focuses the wrong field.
 - Select array items by `_key`, not by index, in links that are stored or sent. Path syntax: https://www.sanity.io/docs/studio/how-form-paths-work.md
 - With only a Content Source Map and no document ID, use `resolveEditUrl` from `@sanity/client/csm` instead of building the URL by hand.
+
+## API & Robot Tokens
+
+- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you already have Sanity authentication (CLI login or Sanity MCP), mint a scoped robot token yourself instead of asking the user to copy one from Manage. Only ask the user if you are not authenticated or lack token-creation permission.
+- Prefer the local CLI (`@sanity/cli` 8.19.0+; docs: https://www.sanity.io/docs/cli-reference/tokens.md) so you can pipe stdout JSON straight into the target secret store (such as `gh secret set`) without exposing the secret in agent output, logs, or committed files:
+  - Project token: `npx sanity@latest tokens create "<label>" --project <projectId> --role=<role> --yes --json` (e.g. `viewer`, `editor`, `deploy-studio`; never `administrator`).
+  - Organization token: `npx sanity@latest tokens create "<label>" --organization <orgId> --grant <permission> --yes --json` (e.g. `--grant sdk-apps`, `--grant blueprints`, `--grant project:<projectId>=editor`).
+- When `tokens` is unavailable (for example, through Sanity MCP `run_sanity_cli`), use `sanity api` (docs: https://www.sanity.io/docs/cli-reference/cli-api.md; `-f` flags select POST automatically): `sanity api projects/<projectId>/tokens -f label="<label>" -f roleName=<role>` (returns `key`), or `sanity api v2025-07-11/access/<resourceType>/<resourceId>/robots` with bracket `-f` flags for nested `memberships` when `--input` is unavailable (returns `token`; docs: https://www.sanity.io/docs/http-reference/access-api.md).
+- Because MCP `run_sanity_cli` cannot pipe to a shell and returns the raw secret into agent tool output, prefer the local CLI when available and confirm with the user before minting via MCP if keeping secrets out of model context matters. Always grant the narrowest role required and never echo or commit the token.
 
 ## Quick Reference
 
