@@ -124,7 +124,7 @@ npm run deploy -- --yes --json
 - A Studio also needs `api.projectId`. `studioHost` and `--url` do not apply; the address comes from `slug`.
 - Agent terminals may disable prompts (`TERM=dumb`). Use these flags rather than changing terminal settings.
 
-For every `sanity deploy` flag, read https://www.sanity.io/docs/cli-reference/deploy.md. For classic App SDK deploys and the organization token CI needs, read https://www.sanity.io/docs/app-sdk/sdk-deployment.md.
+For every `sanity deploy` flag, read https://www.sanity.io/docs/cli-reference/deploy.md. For CI deploys of an App SDK app (Dashboard beta or classic), mint an organization robot token with `--grant sdk-apps` (`npx sanity@latest tokens create "<label>" --organization <orgId> --grant sdk-apps --yes --json`) and pass it as `SANITY_AUTH_TOKEN`; details: https://www.sanity.io/docs/app-sdk/sdk-deployment.md.
 
 Deployed apps are served at `https://<organizationId>.sanity.run/applications/<appId>` and Studios at `https://<organizationId>.sanity.run/studios/<appId>`.
 
