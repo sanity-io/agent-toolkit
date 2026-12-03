@@ -13,7 +13,7 @@ description: Rules for running `sanity deploy` on Studios, App SDK apps, and Das
 
 - **Always:** Read `sanity.cli.ts` before running `sanity deploy`. If `deployment.appId` is set, deploy without target flags; that updates the deployment it names.
 - **Always:** When a deploy creates a deployment, save its ID as `deployment.appId` in `sanity.cli.ts`, commit the change, and tell the user the ID.
-- **Ask first:** When `deployment.appId` is missing and the CLI lists existing deployments, prompts to pick one, or fails because some already exist. Ask the user which one this code deploys to.
+- **Ask first:** When `deployment.appId` is missing, list the existing deployments and ask the user whether one of them is this code's deployment or a new one should be created.
 - **Never:** Choose "New application deployment" or "Create new studio hostname", pass `--create`, or pass a new `--url` hostname to get past that prompt or error.
 - **Never:** Remove or change an existing `deployment.appId` to make a failing deploy pass. Report the error and ask.
 
@@ -33,7 +33,24 @@ Older configs may set `app.id`. The CLI still reads it but asks to move it to `d
 
 `npx sanity@latest deploy --dry-run` reports whether a deploy would update an existing deployment or create one, without changing anything. Use it when unsure.
 
-When the ID is missing and a deployment may already exist, collect the candidates (the CLI's choices, the app ID in a slug-taken error, or Sanity MCP `get_project_studios` for Studios), ask the user which one to update, save that ID as `deployment.appId`, then deploy. Create a new deployment only when the user confirms they want a separate one.
+## When `deployment.appId` Is Missing
+
+The interactive picker shows existing deployments by title only, and agent terminals usually cannot answer it. With `--yes`, the CLI reports only a count. There is no `sanity` command that lists deployments, so fetch them with `sanity api` (authenticated by `sanity login`):
+
+```bash
+# Studios in the project (id, appHost, title, urlType)
+npx sanity@latest api 'projects/{projectId}/user-applications?appType=studio' --api-version v2024-08-01
+
+# Classic App SDK apps in the organization (id, appHost, title)
+npx sanity@latest api 'user-applications?appType=coreApp&organizationId=<orgId>' --api-version v2024-08-01
+```
+
+For a `defineApplication` app, `deploy --yes --dry-run` names the app already at the configured `slug` with its ID. Sanity MCP `get_project_studios` also lists Studios, and `npx sanity manage` opens the project's Studios page.
+
+1. Show the user the list (title, URL or host, ID) and ask whether one of them is this Studio or app, or whether to create a new deployment.
+2. Existing: save its ID as `deployment.appId`, then deploy.
+3. New: deploy, then save the ID it prints. For a classic App SDK app with `--yes`, that means `--create --title "<name>"`.
+4. Empty list: deploy normally; the first deploy creates it.
 
 ## After the First Deploy
 
