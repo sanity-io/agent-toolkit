@@ -1,9 +1,6 @@
 name: Skills security scan
 
 on:
-  push:
-    branches: [main]
-    paths: ['skills/**', '.github/workflows/skills-security.yml']
   pull_request:
     paths: ['skills/**', '.github/workflows/skills-security.yml']
 
@@ -14,10 +11,26 @@ jobs:
   snyk-agent-scan:
     runs-on: ubuntu-latest
     # Fork PRs don't get repository secrets, so the scan can't authenticate there.
-    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push'
+    if: github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The free Snyk tier has a small daily limit, so only scan the skills this PR changes.
+      # A PR that only changes this workflow scans sanity-best-practices as a smoke test.
+      - name: Find changed skills
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          skills=$(git diff --name-only "$BASE_SHA...HEAD" -- skills/ | cut -d/ -f1-2 | sort -u | while read -r dir; do
+            if [ -d "$dir" ]; then echo "$dir"; fi
+          done | tr '\n' ' ')
+          if [ -z "$skills" ]; then skills="skills/sanity-best-practices"; fi
+          echo "Scanning: $skills"
+          echo "skills=$skills" >> "$GITHUB_OUTPUT"
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -28,6 +41,7 @@ jobs:
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        # --dangerously-run-mcp-servers is required with --ci. Only skills/ is scanned,
-        # so no MCP servers are started.
-        run: uvx snyk-agent-scan@0.7.2 scan skills --ci --dangerously-run-mcp-servers
+          SKILLS: ${{ steps.changed.outputs.skills }}
+        # --dangerously-run-mcp-servers is required with --ci. Only skill folders are
+        # scanned, so no MCP servers are started.
+        run: uvx snyk-agent-scan@0.7.2 scan $SKILLS --ci --dangerously-run-mcp-servers
