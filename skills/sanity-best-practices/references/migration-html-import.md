@@ -126,16 +126,32 @@ function cleanHtml(html) {
 Don't just link external images, upload them:
 
 ```javascript
-async function uploadImage(client, src) {
+async function uploadImage(client, src, redirectsLeft = 3) {
   const url = toAllowedImageUrl(src)
   if (!url) throw new Error(`Image URL not allowed: ${src}`)
 
   const response = await fetch(url, {
-    redirect: 'error', // A redirect could lead outside the allowlist
+    // Follow redirects yourself so each hop can be checked against the
+    // allowlist. 'error' would also reject harmless http -> https redirects.
+    redirect: 'manual',
     signal: AbortSignal.timeout(15_000),
   })
+  if (response.status >= 300 && response.status < 400) {
+    const location = response.headers.get('location')
+    const next = location && toAllowedImageUrl(new URL(location, url).href)
+    if (!next || redirectsLeft === 0) {
+      throw new Error(`Redirect not allowed for ${url}`)
+    }
+    return uploadImage(client, next.href, redirectsLeft - 1)
+  }
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
+
+  const maxBytes = 25 * 1024 * 1024
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    throw new Error(`Image too large: ${url}`)
+  }
   const buffer = Buffer.from(await response.arrayBuffer())
+  if (buffer.length > maxBytes) throw new Error(`Image too large: ${url}`)
 
   const asset = await client.assets.upload('image', buffer, {
     filename: url.pathname.split('/').pop()

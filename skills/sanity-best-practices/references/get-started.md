@@ -104,7 +104,9 @@ Choose the setup that fits:
 
 Tell the user the claim link and expiry immediately. Anyone who opens the claim link becomes the project owner, so keep it out of git, issues, PRs, and shared channels. Do not run the authenticated initializer in Step 1 afterward.
 
-The default command writes the robot token to `sanity/.env.local` as `SANITY_AUTH_TOKEN` (with `--no-scaffold`, write it to the Studio's `.env.local` yourself). Leave it there: run `sanity` commands from `sanity/` so the CLI picks it up, and refer to it by variable name in code. Do not pass it inline, print it, or copy it into other files, and never put it in a frontend env file or a browser-exposed variable.
+The default command writes the robot token to `sanity/.env.local` as `SANITY_AUTH_TOKEN`. Leave it there: run `sanity` commands from `sanity/` so the CLI picks it up, and refer to it by variable name in code. Do not pass it inline, print it, or copy it into other files, and never put it in a frontend env file or a browser-exposed variable.
+
+With `--no-scaffold`, no env file is written, so do not copy the token out of the command output yourself. Tell the user where it is: `npx sanity@latest projects unclaimed --project <projectId>` shows it in their own terminal, and they can store it where their setup needs it.
 
 If you lose the project details, recover the existing project instead of creating a duplicate:
 

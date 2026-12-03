@@ -30,7 +30,7 @@ Reference these guidelines when:
 - Let Sanity generate `_id` values for ordinary documents. Do not create deterministic UUIDs, slug-derived IDs, or legacy-system IDs when creating documents.
 - Model relationships with `reference` fields, then resolve related documents with GROQ lookups, source-key fields, or returned `_id` values from created documents.
 - Use explicit document IDs mainly for singleton documents controlled by Studio Structure, including localized singletons such as `homePage-en`.
-- Get the user's go-ahead before commands that change shared or production resources, can't be undone, or edit configuration outside the project: minting tokens, `sanity deploy`, `blueprints deploy` to a shared Stack, `blueprints destroy`, `blueprints promote` (one-way), CORS changes, dataset deletes, and `mcp configure`. Schema deploys and read-only commands such as `blueprints plan` don't need one during development.
+- Get the user's go-ahead before commands that change shared or production resources, can't be undone, or edit configuration outside the project: minting tokens, `sanity deploy`, `blueprints deploy` to a shared Stack, `blueprints destroy`, `blueprints promote` (one-way), CORS changes, `mcp configure`, and any `delete` or `undeploy` command (datasets, documents, tokens, CORS origins, GraphQL APIs, deployed Studios). Schema deploys and read-only commands such as `blueprints plan` don't need one during development.
 
 ## Video
 
