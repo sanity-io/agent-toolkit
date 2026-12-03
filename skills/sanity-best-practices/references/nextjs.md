@@ -40,6 +40,7 @@ Why standalone instead of embedding the Studio in the Next.js app:
 - **Content model independence:** A separate Studio keeps the content model from becoming website-centric and makes collaboration easier.
 
 **Setup:**
+- If no Sanity project exists and there is no Sanity login, run `npx sanity@latest new --instructions` (see `get-started.md`) instead of asking the user to log in first. It scaffolds `sanity/` and `web/` side by side with `http://localhost:3333` and `http://localhost:3000` pre-authorized.
 - Run both apps side by side in separate terminals: `next dev` (localhost:3000) and `sanity dev` (localhost:3333).
 - Add your Next.js app URL to **CORS Origins**: `npx sanity cors add http://localhost:3000 --credentials` (repeat for your production URL), or via [Sanity Manage](https://www.sanity.io/manage).
 - See `project-structure.md` rule for detailed structure.

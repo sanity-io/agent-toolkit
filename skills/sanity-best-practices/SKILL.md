@@ -1,6 +1,6 @@
 ---
 name: sanity-best-practices
-description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, event-driven content automation, building links that open a document or field in Sanity Studio, minting Sanity API or robot tokens, or when reviewing and fixing a Sanity codebase.
+description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever starting a new Sanity project (with or without a Sanity account via sanity new / sanity.new), working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, event-driven content automation, building links that open a document or field in Sanity Studio, minting Sanity API or robot tokens, or when reviewing and fixing a Sanity codebase.
 ---
 
 # Sanity Best Practices
@@ -10,7 +10,7 @@ Comprehensive best practices and integration guides for Sanity development, main
 ## When to Apply
 
 Reference these guidelines when:
-- Setting up a new Sanity project or onboarding
+- Setting up a new Sanity project or onboarding (including without a Sanity account via `sanity new`)
 - Integrating Sanity with a frontend framework (Next.js, Nuxt, Astro, Remix, SvelteKit, Hydrogen)
 - Writing GROQ queries or optimizing performance
 - Designing content schemas
@@ -24,6 +24,14 @@ Reference these guidelines when:
 - Developing or deploying a Studio or app in the Sanity Dashboard
 - Managing infrastructure with Blueprints
 - Automating content workflows with Sanity Functions or webhooks
+
+## Starting Without a Sanity Account
+
+- If the user asks to build or set up a new Sanity project and there is no Sanity login or Sanity MCP session (check with `npx sanity@latest debug`), **do not stop and ask the user to log in or create a project manually**.
+- Run `npx sanity@latest new --instructions` first and follow it to create an unclaimed project immediately (`npx sanity@latest new "<project name>" --yes`), scaffold or connect the Studio and frontend, seed sample content with the CLI (`npx sanity@latest documents create seed.json` from the Studio folder), and verify the app end to end.
+- Give the user the claim link and 72-hour expiry immediately so they can claim ownership while you keep building. Claiming does not interrupt work.
+- Keep the claim link out of git, issues, PRs, and shared channels. Leave `SANITY_AUTH_TOKEN` in `sanity/.env.local`: never print it, pass it inline, commit it, or put it in frontend env files or browser-exposed variables (`NEXT_PUBLIC_*`, `SANITY_STUDIO_*`).
+- For the full logged-in (`sanity init`) and no-account (`sanity new`) workflow, read `references/get-started.md`.
 
 ## Global Rules
 
@@ -60,7 +68,7 @@ Reference these guidelines when:
 
 ### Integration Guides
 
-- `get-started` - Interactive onboarding for new Sanity projects
+- `get-started` - Setting up a new Sanity project with an account (`sanity init`) or without one (`sanity new` / `sanity.new`)
 - `nextjs` - Next.js App Router, Live Content API, standalone Studio
 - `nuxt` - Nuxt integration with @nuxtjs/sanity
 - `angular` - Angular integration with @sanity/client, signals, resource API, Visual Editing
