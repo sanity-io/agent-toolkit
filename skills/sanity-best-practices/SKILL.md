@@ -30,6 +30,7 @@ Reference these guidelines when:
 - Let Sanity generate `_id` values for ordinary documents. Do not create deterministic UUIDs, slug-derived IDs, or legacy-system IDs when creating documents.
 - Model relationships with `reference` fields, then resolve related documents with GROQ lookups, source-key fields, or returned `_id` values from created documents.
 - Use explicit document IDs mainly for singleton documents controlled by Studio Structure, including localized singletons such as `homePage-en`.
+- Get the user's go-ahead before commands that change shared or production resources, can't be undone, or edit configuration outside the project: minting tokens, `sanity deploy`, `blueprints deploy` to a shared Stack, `blueprints destroy`, `blueprints promote` (one-way), CORS changes, `mcp configure`, and any `delete` or `undeploy` command (datasets, documents, tokens, CORS origins, GraphQL APIs, deployed Studios). Schema deploys and read-only commands such as `blueprints plan` don't need one during development.
 
 ## Video
 
@@ -47,12 +48,13 @@ Reference these guidelines when:
 
 ## API & Robot Tokens
 
-- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you already have Sanity authentication (CLI login or Sanity MCP), mint a scoped robot token yourself instead of asking the user to copy one from Manage. Only ask the user if you are not authenticated or lack token-creation permission.
+- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you already have Sanity authentication (CLI login or Sanity MCP), offer to mint a scoped robot token instead of asking the user to copy one from Manage. Confirm the label, role, and where the token will be stored, then mint it. Only ask the user to create one themselves if you are not authenticated or lack token-creation permission.
 - Prefer the local CLI (`@sanity/cli` 8.19.0+; docs: https://www.sanity.io/docs/cli-reference/tokens.md) so you can pipe stdout JSON straight into the target secret store (such as `gh secret set`) without exposing the secret in agent output, logs, or committed files:
   - Project token: `npx sanity@latest tokens create "<label>" --project <projectId> --role=<role> --yes --json` (e.g. `viewer`, `editor`, `deploy-studio`; never `administrator`).
   - Organization token: `npx sanity@latest tokens create "<label>" --organization <orgId> --grant <permission> --yes --json` (e.g. `--grant sdk-apps`, `--grant blueprints`, `--grant project:<projectId>=editor`).
+  - Add `--expires-at <date>` when the token is only needed for a one-off task. Tokens never expire by default.
 - When `tokens` is unavailable (for example, through Sanity MCP `run_sanity_cli`), use `sanity api` (docs: https://www.sanity.io/docs/cli-reference/cli-api.md; `-f` flags select POST automatically): `sanity api projects/<projectId>/tokens -f label="<label>" -f roleName=<role>` (returns `key`), or `sanity api v2025-07-11/access/<resourceType>/<resourceId>/robots` with bracket `-f` flags for nested `memberships` when `--input` is unavailable (returns `token`; docs: https://www.sanity.io/docs/http-reference/access-api.md).
-- Because MCP `run_sanity_cli` cannot pipe to a shell and returns the raw secret into agent tool output, prefer the local CLI when available and confirm with the user before minting via MCP if keeping secrets out of model context matters. Always grant the narrowest role required and never echo or commit the token.
+- MCP `run_sanity_cli` cannot pipe to a shell, so the raw secret lands in your tool output. Only mint through MCP when the local CLI is unavailable, and tell the user the token will pass through the conversation before you do. Always grant the narrowest role required and never echo or commit the token.
 
 ## Quick Reference
 

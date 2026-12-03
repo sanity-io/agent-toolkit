@@ -102,21 +102,19 @@ Choose the setup that fits:
   needed, such as for a custom setup or a framework other than Next.js. This
   creates no Studio or frontend files.
 
-Tell the user the claim link and expiry immediately. Treat the claim link and
-robot token as secrets: never commit them or paste them into issues, PRs, or
-shared channels, and keep the token server-only. Do not run the authenticated
-initializer in Step 1 afterward.
+Tell the user the claim link and expiry immediately. Anyone who opens the claim link becomes the project owner, so keep it out of git, issues, PRs, and shared channels. Do not run the authenticated initializer in Step 1 afterward.
 
-If the robot token, claim link, or other project details are not readily
-available, recover the existing project instead of creating a duplicate:
+The default command writes the robot token to `sanity/.env.local` as `SANITY_AUTH_TOKEN`. Leave it there: run `sanity` commands from `sanity/` so the CLI picks it up, and refer to it by variable name in code. Do not pass it inline, print it, or copy it into other files, and never put it in a frontend env file or a browser-exposed variable.
+
+With `--no-scaffold`, no env file is written, so do not copy the token out of the command output yourself. Tell the user where it is: `npx sanity@latest projects unclaimed --project <projectId>` shows it in their own terminal, and they can store it where their setup needs it.
+
+If you lose the project details, recover the existing project instead of creating a duplicate:
 
 ```bash
 npx sanity@latest projects unclaimed
-npx sanity@latest projects unclaimed --project-id <projectId>
 ```
 
-The project-specific command returns full details, including the robot token.
-Keep its output private.
+This lists the project ID, dataset, claim link, and deadline for unclaimed projects created on this machine, and leaves out the token. If the token is also missing from `sanity/.env.local`, do not fetch it yourself: ask the user to run `npx sanity@latest projects unclaimed --project <projectId>` in their own terminal and add the token to that file.
 
 ---
 
