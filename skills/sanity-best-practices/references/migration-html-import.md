@@ -62,6 +62,7 @@ const blocks = htmlToBlocks(htmlString, blockContentType, {
           return {
             _type: '__annotation',
             markDef: {
+              _key: crypto.randomUUID(), // Spans reference the markDef by key
               _type: 'link',
               href,
               blank: el.getAttribute('target') === '_blank'
