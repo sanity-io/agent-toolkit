@@ -1,0 +1,33 @@
+name: Skills security scan
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**', '.github/workflows/skills-security.yml']
+  pull_request:
+    paths: ['skills/**', '.github/workflows/skills-security.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  snyk-agent-scan:
+    runs-on: ubuntu-latest
+    # Fork PRs don't get repository secrets, so the scan can't authenticate there.
+    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10
+
+      # Advisory for now: findings show up as a failed step without failing the job.
+      # Remove continue-on-error once the open findings are resolved.
+      - name: Scan skills with Snyk Agent Scan
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        # --dangerously-run-mcp-servers is required with --ci. Only skills/ is scanned,
+        # so no MCP servers are started.
+        run: uvx snyk-agent-scan@0.7.2 scan skills --ci --dangerously-run-mcp-servers
