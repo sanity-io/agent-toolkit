@@ -37,34 +37,17 @@ Out of the box, `portableTextToMarkdown` handles:
 
 ## Built-in Type Renderers
 
-The library exports default renderers for common block object types. Enable them explicitly:
+`code`, `image`, `horizontal-rule`, `html`, `table` and `callout` render out of the box: `{code, language?}` becomes a fenced code block, `{src, alt?, title?}` becomes `![alt](src "title")`, and so on. You don't need to register them. Pass your own `types.<name>` renderer only to override one.
 
-```ts
-import {
-  portableTextToMarkdown,
-  DefaultCodeBlockRenderer,
-  DefaultImageRenderer,
-  DefaultHorizontalRuleRenderer,
-  DefaultTableRenderer,
-  DefaultHtmlRenderer,
-} from '@portabletext/markdown'
-
-const markdown = portableTextToMarkdown(blocks, {
-  types: {
-    'code': DefaultCodeBlockRenderer,           // {code, language?} → fenced code block
-    'image': DefaultImageRenderer,              // {src, alt?, title?} → ![alt](src "title")
-    'horizontal-rule': DefaultHorizontalRuleRenderer, // → ---
-    'table': DefaultTableRenderer,              // {rows, headerRows?} → GFM table
-    'html': DefaultHtmlRenderer,                // {html} → raw HTML
-  },
-})
-```
+Any other block or inline object is written as a `json:object` fence (or an inline code span) holding the object as JSON, and `markdownToPortableText` reads it back into the same object, `_key` included. Supply `types.<name>` or `unknownType` when you'd rather render such objects as readable Markdown.
 
 ## Custom Renderers
 
 Handle custom block types and marks with renderer functions:
 
 ```ts
+import {DefaultBlockSpacingRenderer, portableTextToMarkdown} from '@portabletext/markdown'
+
 const markdown = portableTextToMarkdown(blocks, {
   // Custom block types — receives {value, index, isInline}
   types: {
@@ -88,12 +71,14 @@ const markdown = portableTextToMarkdown(blocks, {
   },
 
   // Custom list item renderer — receives {value, children, listIndex}
-  listItem: ({children}) => children,
+  listItem: ({children}) => children ?? '',
 
   // Control spacing between blocks — function, not string
-  blockSpacing: ({current, next}) => {
-    if (current.listItem && next.listItem) return '\n'
-    return undefined // use default (\n\n)
+  // Delegate unhandled cases to DefaultBlockSpacingRenderer: returning
+  // undefined gives a plain '\n\n', which merges consecutive blockquotes
+  blockSpacing: (options) => {
+    if (options.current._type === 'divider') return '\n\n\n'
+    return DefaultBlockSpacingRenderer(options)
   },
 
   // Handle unknown types gracefully
@@ -119,5 +104,4 @@ The same package also provides `markdownToPortableText()` for the reverse direct
 
 ## Reference
 
-- [@portabletext/markdown](https://github.com/portabletext/editor/tree/main/packages/markdown)
-- Part of the [portabletext/editor](https://github.com/portabletext/editor) monorepo
+- [@portabletext/markdown](https://github.com/portabletext/markdown)
