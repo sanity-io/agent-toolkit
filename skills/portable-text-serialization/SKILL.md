@@ -34,7 +34,7 @@ Root array
 
 ## Component Mapping Pattern (All Frameworks)
 
-Every `@portabletext/*` library accepts a `components` object with these keys:
+Every `@portabletext/*` framework renderer (React, Svelte, Vue, Astro, HTML) accepts a `components` object with these keys. `@portabletext/markdown` takes the same keys as top-level options instead, with no `list` key; see `rules/markdown.md`.
 
 | Key | Renders | Props/Data |
 |-----|---------|------------|
@@ -77,7 +77,7 @@ These are listed on [portabletext.org](https://www.portabletext.org/integrations
 
 ### Custom Types Need Explicit Components
 
-PT renderers only handle standard blocks by default. Custom types (`image`, `code`, `callToAction`, etc.) require explicit component mappings — they won't render otherwise.
+The framework renderers only handle standard blocks by default. Custom types (`image`, `code`, `callToAction`, etc.) require explicit component mappings — they won't render otherwise. `@portabletext/markdown` is the exception: it ships default renderers for common types and writes anything else as a `json:object` fence.
 
 ### Keep Components Object Stable
 
@@ -85,7 +85,7 @@ In React/Vue, define `components` outside the render function or memoize it. Rec
 
 ### Handle Missing Components Gracefully
 
-All libraries accept `onMissingComponent` to control behavior when encountering unknown types:
+The framework renderers accept `onMissingComponent` to control behavior when encountering unknown types (`@portabletext/markdown` uses `unknownType`, `unknownMark` and friends instead):
 - `false` — suppress warnings
 - Custom function — log or report
 
