@@ -590,7 +590,7 @@ npx sanity@latest init           # Initialize an account-owned project or Studio
 npx sanity@latest mcp configure  # Configure MCP for your editor
 npx sanity dev                   # Start Studio locally
 npx sanity schemas deploy         # Deploy schema for MCP/editor access
-npx sanity deploy                # Deploy Studio to Sanity hosting
+npx sanity deploy                # Deploy Studio to Sanity hosting (see the `deploy` rule)
 npx sanity manage                # Open project settings
 npm run typegen                  # Generate types (run in Studio after adding the script above)
 ```

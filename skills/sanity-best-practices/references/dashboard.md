@@ -14,12 +14,14 @@ For what the Dashboard is and how an organization uses it, read https://www.sani
 Read `sanity.cli.ts` before running `dev` or `deploy`:
 
 - `app: defineApplication({...})` → a **Dashboard app** (beta). Follow this rule.
-- `app: {organizationId, entry}` with no `defineApplication` → a classic App SDK app. Only the Visibility and Dashboard Hooks sections apply.
-- No `app` key → a classic Studio. Only the Classic Studios section applies.
+- `app: {organizationId, entry}` with no `defineApplication` → a classic App SDK app. Only the Visibility and Dashboard Hooks sections apply, plus the `deploy` rule.
+- No `app` key → a classic Studio. Only the Classic Studios section applies, plus the `deploy` rule.
+
+In every setup, `deployment.appId` is what makes the next deploy update the same Studio or app; follow the `deploy` rule before running `sanity deploy`.
 
 ## Boundaries
 
-- **Always:** Save `application.id` from the first deploy as `deployment.appId` in `sanity.cli.ts`
+- **Always:** Save `application.id` from the first deploy as `deployment.appId` in `sanity.cli.ts` and commit it (see the `deploy` rule)
 - **Always:** Import Dashboard hooks from `@sanity/sdk-react/dashboard`, not `@sanity/sdk-react`
 - **Always:** Change `slug`, `title`, and `visibility` in `sanity.cli.ts` and redeploy; config is the source of truth
 - **Always:** Register a self-hosted or embedded classic Studio with `sanity deploy --external --url <full-url>` on every deploy
@@ -115,8 +117,8 @@ The first deploy creates the application from `slug` and `title`, then deploys t
 npm run deploy -- --yes --json
 ```
 
-1. Save `application.id` from the JSON response as `deployment.appId` in `sanity.cli.ts`.
-2. Later deploys use the same command and update that application. Without `deployment.appId`, a later deploy fails because the slug is taken; the error includes the app ID to save.
+1. Save `application.id` from the JSON response as `deployment.appId` in `sanity.cli.ts`, commit it, and tell the user.
+2. Later deploys use the same command and update that application. Without `deployment.appId`, a later deploy with `--yes` fails because the slug is taken; the error includes the app ID to save. Without `--yes`, the CLI offers "New application deployment" first; do not pick it unless the user asks for a separate app.
 
 - `--dry-run` previews without creating or uploading anything.
 - `--title` overrides `title` for this deploy.
@@ -144,6 +146,7 @@ npx sanity@latest build
 npx sanity@latest deploy --external --url https://example.com/studio
 ```
 
+- After the first `sanity deploy` or `deploy --external`, save the printed `appId` as `deployment.appId` in `sanity.cli.ts` so later deploys update the same Studio instead of prompting for a new hostname (see the `deploy` rule).
 - Studios deployed before Dashboard existed need one more `sanity deploy`, even with auto-updates on.
 - `--url` is the full public URL, including any `basePath`. Run `deploy --external` on every deploy: each run refreshes the schema and manifest. In CI, pass `--url` every time and set `SANITY_AUTH_TOKEN` to a project deploy token.
 - Adding the Studio URL in Manage, serving manifest files from your own host, or running `sanity schemas deploy` does not register the Studio. Without registration, Dashboard and Media Library cannot open it.

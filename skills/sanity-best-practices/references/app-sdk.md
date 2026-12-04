@@ -30,7 +30,7 @@ npx sanity@latest init --template app-sanity-ui --organization <your-org-id> --o
 # Start development server
 npm run dev
 
-# Deploy to Sanity
+# Deploy to Sanity (check deployment.appId first; see the `deploy` rule)
 npx sanity@latest deploy
 
 # Install Sanity UI
@@ -41,7 +41,7 @@ npm install @sanity/ui@^4 styled-components
 
 ```
 my-app/
-├── sanity.cli.ts        # CLI config (org ID, entry point)
+├── sanity.cli.ts        # CLI config (org ID, entry point, deployment.appId)
 ├── src/
 │   ├── App.tsx          # Root component with SanityApp provider
 │   ├── App.css          # Global styles
@@ -54,6 +54,7 @@ my-app/
 
 - **Always:** Wrap data-fetching components in `<Suspense>`, use `documentId` as React `key`, read/write directly to Content Lake (not local state)
 - **Always:** Use `useDocuments` for lists, `useDocumentProjection` for display, `useDocument` + `useEditDocument` for editing
+- **Always:** Save the app ID the first `sanity deploy` prints as `deployment.appId` in `sanity.cli.ts` and commit it; without it, the next deploy offers to create a second app (see the `deploy` rule)
 - **Ask first:** Before using `useQuery` with raw GROQ (prefer `useDocuments` + `useDocumentProjection`)
 - **Ask first:** Before adding multiple data-fetching hooks in a single component
 - **Never:** Use `useState` for form values that should sync with Content Lake
@@ -76,6 +77,9 @@ export default defineCliConfig({
   app: {
     organizationId: 'your-org-id',
     entry: './src/App.tsx',
+  },
+  deployment: {
+    appId: 'abc123', // added after the first deploy
   },
 })
 ```
