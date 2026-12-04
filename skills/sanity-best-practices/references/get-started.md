@@ -1,6 +1,6 @@
 ---
 title: Sanity Getting Started Guide
-description: Use these rules when users ask to 'Get started with Sanity' or need help setting up a new Sanity project.
+description: Use these rules when setting up a new Sanity project with or without a Sanity account (sanity new / sanity.new or sanity init), or when users ask to 'Get started with Sanity'.
 ---
 
 # Sanity Getting Started Guide
@@ -9,7 +9,7 @@ description: Use these rules when users ask to 'Get started with Sanity' or need
 
 Getting started with Sanity follows three phases:
 1. **Studio & Schema** — Set up Sanity Studio and define your content model
-2. **Content** — Import existing content or generate placeholder content via MCP
+2. **Content** — Seed sample content via MCP (logged-in projects) or the Sanity CLI (`npx sanity@latest documents create`, unclaimed projects)
 3. **Frontend** — Integrate with your application (framework-specific)
 
 ## Communication Style
@@ -102,21 +102,28 @@ Choose the setup that fits:
   needed, such as for a custom setup or a framework other than Next.js. This
   creates no Studio or frontend files.
 
-Tell the user the claim link and expiry immediately. Treat the claim link and
-robot token as secrets: never commit them or paste them into issues, PRs, or
-shared channels, and keep the token server-only. Do not run the authenticated
-initializer in Step 1 afterward.
+Tell the user the claim link and 72-hour expiry immediately. Claiming gives
+them permanent ownership in their Sanity account on a free Growth trial and
+keeps the robot token working without interrupting the build. Anyone who opens
+the claim link becomes the project owner, so keep it out of git, issues, PRs,
+and shared channels. Do not run the authenticated initializer in Step 1
+afterward.
 
-If the robot token, claim link, or other project details are not readily
-available, recover the existing project instead of creating a duplicate:
+The default command writes the robot token to `sanity/.env.local` as `SANITY_AUTH_TOKEN`. Leave it there: run `sanity` commands from `sanity/` so the CLI picks it up, and refer to it by variable name in code. Do not pass it inline, print it, or copy it into other files, and never put it in a frontend env file or a browser-exposed variable (`NEXT_PUBLIC_*`, `SANITY_STUDIO_*`).
+
+While the project is unclaimed:
+- Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
+- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, `npx sanity@latest mcp configure`, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+
+With `--no-scaffold`, no env file is written, so do not copy the token out of the command output yourself. Tell the user where it is: `npx sanity@latest projects unclaimed --project <projectId>` shows it in their own terminal, and they can store it where their setup needs it.
+
+If you lose the project details, recover the existing project instead of creating a duplicate:
 
 ```bash
 npx sanity@latest projects unclaimed
-npx sanity@latest projects unclaimed --project-id <projectId>
 ```
 
-The project-specific command returns full details, including the robot token.
-Keep its output private.
+This lists the project ID, dataset, claim link, and deadline for unclaimed projects created on this machine, and leaves out the token. If the token is also missing from `sanity/.env.local`, do not fetch it yourself: ask the user to run `npx sanity@latest projects unclaimed --project <projectId>` in their own terminal and add the token to that file.
 
 ---
 
@@ -227,7 +234,13 @@ This uploads your schema to the Content Lake so MCP tools can work with it.
 
 ### Step 1: Check for Existing Content
 
-**Use MCP `query_documents` to check:**
+**On an unclaimed project (`sanity new`):** run CLI commands from the `sanity/` folder instead of MCP:
+```bash
+npx sanity@latest documents query '*[_type == "<primaryDocumentType>"][0...5]'
+```
+To seed sample content on an unclaimed project, write a JSON array to `seed.json` and run `npx sanity@latest documents create seed.json` from `sanity/` (then `npx sanity@latest documents validate --yes`).
+
+**On an account-owned project with MCP, use `query_documents` to check:**
 ```
 *[_type == "<primaryDocumentType>"][0...5]
 ```

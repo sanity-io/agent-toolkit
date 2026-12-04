@@ -1,6 +1,6 @@
 ---
 name: sanity-best-practices
-description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever deploying a Studio or app with sanity deploy, working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, event-driven content automation, building links that open a document or field in Sanity Studio, minting Sanity API or robot tokens, or when reviewing and fixing a Sanity codebase.
+description: Sanity development best practices for schema design, GROQ queries, TypeGen, Visual Editing, images, Portable Text, Studio structure, localization, migrations, Sanity Functions, webhooks, Blueprints, and framework integrations such as Next.js, Nuxt, Astro, Remix, SvelteKit, Angular, Hydrogen, the App SDK, and Studios or apps running in the Sanity Dashboard (defineApplication). Use this skill whenever starting a new Sanity project (with or without a Sanity account via sanity new / sanity.new), deploying with sanity deploy, working with Sanity schemas, defineType or defineField, GROQ or defineQuery, content modeling, Presentation or preview setups, Sanity-powered frontend integrations, event-driven content automation, documentEventHandler, defineDocumentFunction, defineMediaLibraryAssetFunction, @sanity/functions, @sanity/blueprints, sanity.blueprint.ts, building links that open a document or field in Sanity Studio, minting Sanity API or robot tokens, or when reviewing and fixing a Sanity codebase.
 ---
 
 # Sanity Best Practices
@@ -10,7 +10,7 @@ Comprehensive best practices and integration guides for Sanity development, main
 ## When to Apply
 
 Reference these guidelines when:
-- Setting up a new Sanity project or onboarding
+- Setting up a new Sanity project or onboarding (including without a Sanity account via `sanity new`)
 - Integrating Sanity with a frontend framework (Next.js, Nuxt, Astro, Remix, SvelteKit, Hydrogen)
 - Writing GROQ queries or optimizing performance
 - Designing content schemas
@@ -25,11 +25,20 @@ Reference these guidelines when:
 - Managing infrastructure with Blueprints
 - Automating content workflows with Sanity Functions or webhooks
 
+## Starting Without a Sanity Account
+
+- If the user asks to build or set up a new Sanity project and there is no Sanity login or Sanity MCP session (check with `npx sanity@latest debug`), **do not stop and ask the user to log in or create a project manually**.
+- Run `npx sanity@latest new --instructions` first and follow it to create an unclaimed project immediately (`npx sanity@latest new "<project name>" --yes`), scaffold or connect the Studio and frontend, seed sample content with the CLI (`npx sanity@latest documents create seed.json` from the Studio folder), and verify the app end to end.
+- Give the user the claim link and 72-hour expiry immediately so they can claim ownership while you keep building. Claiming does not interrupt work.
+- Keep the claim link out of git, issues, PRs, and shared channels. Leave `SANITY_AUTH_TOKEN` in `sanity/.env.local`: never print it, pass it inline, commit it, or put it in frontend env files or browser-exposed variables (`NEXT_PUBLIC_*`, `SANITY_STUDIO_*`).
+- For the full logged-in (`sanity init`) and no-account (`sanity new`) workflow, read `references/get-started.md`.
+
 ## Global Rules
 
 - Let Sanity generate `_id` values for ordinary documents. Do not create deterministic UUIDs, slug-derived IDs, or legacy-system IDs when creating documents.
 - Model relationships with `reference` fields, then resolve related documents with GROQ lookups, source-key fields, or returned `_id` values from created documents.
 - Use explicit document IDs mainly for singleton documents controlled by Studio Structure, including localized singletons such as `homePage-en`.
+- Get the user's go-ahead before commands that change shared or production resources, can't be undone, or edit configuration outside the project: minting tokens, `sanity deploy`, `blueprints deploy` to a shared Stack, `blueprints destroy`, `blueprints promote` (one-way), CORS changes, `mcp configure`, and any `delete` or `undeploy` command (datasets, documents, tokens, CORS origins, GraphQL APIs, deployed Studios). Schema deploys and read-only commands such as `blueprints plan` don't need one during development.
 
 ## Video
 
@@ -47,18 +56,19 @@ Reference these guidelines when:
 
 ## API & Robot Tokens
 
-- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you already have Sanity authentication (CLI login or Sanity MCP), mint a scoped robot token yourself instead of asking the user to copy one from Manage. Only ask the user if you are not authenticated or lack token-creation permission.
+- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you already have Sanity authentication (CLI login or Sanity MCP), offer to mint a scoped robot token instead of asking the user to copy one from Manage. Confirm the label, role, and where the token will be stored, then mint it. Only ask the user to create one themselves if you are not authenticated or lack token-creation permission.
 - Prefer the local CLI (`@sanity/cli` 8.19.0+; docs: https://www.sanity.io/docs/cli-reference/tokens.md) so you can pipe stdout JSON straight into the target secret store (such as `gh secret set`) without exposing the secret in agent output, logs, or committed files:
   - Project token: `npx sanity@latest tokens create "<label>" --project <projectId> --role=<role> --yes --json` (e.g. `viewer`, `editor`, `deploy-studio`; never `administrator`).
   - Organization token: `npx sanity@latest tokens create "<label>" --organization <orgId> --grant <permission> --yes --json` (e.g. `--grant sdk-apps`, `--grant blueprints`, `--grant project:<projectId>=editor`).
+  - Add `--expires-at <date>` when the token is only needed for a one-off task. Tokens never expire by default.
 - When `tokens` is unavailable (for example, through Sanity MCP `run_sanity_cli`), use `sanity api` (docs: https://www.sanity.io/docs/cli-reference/cli-api.md; `-f` flags select POST automatically): `sanity api projects/<projectId>/tokens -f label="<label>" -f roleName=<role>` (returns `key`), or `sanity api v2025-07-11/access/<resourceType>/<resourceId>/robots` with bracket `-f` flags for nested `memberships` when `--input` is unavailable (returns `token`; docs: https://www.sanity.io/docs/http-reference/access-api.md).
-- Because MCP `run_sanity_cli` cannot pipe to a shell and returns the raw secret into agent tool output, prefer the local CLI when available and confirm with the user before minting via MCP if keeping secrets out of model context matters. Always grant the narrowest role required and never echo or commit the token.
+- MCP `run_sanity_cli` cannot pipe to a shell, so the raw secret lands in your tool output. Only mint through MCP when the local CLI is unavailable, and tell the user the token will pass through the conversation before you do. Always grant the narrowest role required and never echo or commit the token.
 
 ## Quick Reference
 
 ### Integration Guides
 
-- `get-started` - Interactive onboarding for new Sanity projects
+- `get-started` - Setting up a new Sanity project with an account (`sanity init`) or without one (`sanity new` / `sanity.new`)
 - `nextjs` - Next.js App Router, Live Content API, standalone Studio
 - `nuxt` - Nuxt integration with @nuxtjs/sanity
 - `angular` - Angular integration with @sanity/client, signals, resource API, Visual Editing

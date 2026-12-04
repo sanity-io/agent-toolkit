@@ -5,7 +5,12 @@ This is a Sanity-powered project. Use the Knowledge Router below to find Sanity 
 ## Commands
 
 ```bash
-# MCP Setup
+# New Project Without an Account
+npx sanity@latest new --instructions        # Print the current sanity.new setup guide
+npx sanity@latest new "<name>" --yes        # Create an unclaimed project + Studio + Next.js scaffold
+npx sanity@latest projects unclaimed        # List unclaimed projects created on this machine
+
+# MCP Setup (account-owned or claimed projects)
 npx sanity@latest mcp configure  # Configure MCP for your AI editor
 
 # Schema & Types
@@ -38,7 +43,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 
 | Topic | Trigger Keywords | Reference |
 | :--- | :--- | :--- |
-| **Onboarding** | `start`, `setup`, `init`, `new project` | `skills/sanity-best-practices/references/get-started.md` |
+| **Onboarding** | `start`, `setup`, `init`, `new project`, `no account`, `sanity new`, `sanity.new` | `skills/sanity-best-practices/references/get-started.md` |
 | **Project Structure** | `structure`, `monorepo`, `embedded studio`, `file naming` | `skills/sanity-best-practices/references/project-structure.md` |
 | **Schema** | `schema`, `model`, `document`, `field`, `defineType` | `skills/sanity-best-practices/references/schema.md` |
 | **Deprecation** | `deprecate`, `remove field`, `legacy`, `migration` | `skills/sanity-best-practices/references/schema.md` |

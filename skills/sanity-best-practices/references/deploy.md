@@ -11,7 +11,7 @@ description: Rules for running `sanity deploy` on Studios, App SDK apps, and Das
 
 ## Boundaries
 
-- **Always:** Read `sanity.cli.ts` before running `sanity deploy`. If `deployment.appId` is set, deploy without target flags; that updates the deployment it names.
+- **Always:** Get the user's go-ahead before `sanity deploy` (a SKILL.md global rule), and read `sanity.cli.ts` first. If `deployment.appId` is set, deploy without target flags; that updates the deployment it names.
 - **Always:** When a deploy creates a deployment, save its ID as `deployment.appId` in `sanity.cli.ts`, commit the change, and tell the user the ID.
 - **Ask first:** When `deployment.appId` is missing, list the existing deployments and ask the user whether one of them is this code's deployment or a new one should be created.
 - **Never:** Choose "New application deployment" or "Create new studio hostname", pass `--create`, or pass a new `--url` hostname to get past that prompt or error.
