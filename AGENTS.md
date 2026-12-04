@@ -64,6 +64,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Singletons** | `singleton`, `document.singletons`, `defineSingleton`, `settings document`, `sanity-plugin-singleton-management` | `skills/sanity-singletons/SKILL.md` |
 | **Form Component Suspense** | `custom input`, `components.input`, `components.field`, `components.item`, `form.components`, `Suspense`, `suspended without a <Suspense> boundary`, `React.lazy`, `layout shift` | `skills/sanity-form-component-suspense/SKILL.md` |
 | **Studio Listeners** | `listener`, `listenQuery`, `documentStore.listenQuery`, `client.listen`, `useListeningQuery`, `useValidationStatus`, `useDocumentPairPermissions`, `unstable_observeDocument`, `real-time`, `live data`, `Trying to connect`, `EventSource`, `too many tabs` | `skills/sanity-studio-listeners/SKILL.md` |
+| **Studio v7 Migration** | `studio v7`, `sanity 7`, `upgrade to v7`, `migrate to v7`, `codemod studio-v7`, `sanity-v7-migration.json` | `skills/sanity-studio-v7-migration/SKILL.md` |
 | **Localization** | `i18n`, `translation`, `localization`, `language`, `multilingual`, `localized singleton` | `skills/sanity-best-practices/references/localization.md` |
 | **SEO** | `seo`, `metadata`, `sitemap`, `og image`, `open graph`, `json-ld`, `redirect` | `skills/sanity-best-practices/references/seo.md` |
 | **Shopify/Hydrogen** | `shopify`, `hydrogen`, `e-commerce`, `storefront`, `sanity connect` | `skills/sanity-best-practices/references/hydrogen.md` |
