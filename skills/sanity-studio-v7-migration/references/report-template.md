@@ -5,7 +5,7 @@ The report is your final message. Write it for someone who will review the diff 
 ```markdown
 ## Studio v7 migration
 
-<One or two sentences: which Studio (path, workspaces), from which `sanity` version to which, and whether it now installs, type-checks and builds. During the preview period, say that it runs a v7 prerelease, which the user updates once v7 is released.>
+<One or two sentences: which Studio (path, workspaces), from which `sanity` version to which, and whether it now installs, type-checks and builds. If the installed `sanity` is a `next-major` prerelease, say that it runs a v7 prerelease, which the user updates once v7 is released.>
 
 ### What the codemod changed
 - <N> imports moved to their v7 paths (<M> of them renamed), across <K> files

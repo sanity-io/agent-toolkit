@@ -7,12 +7,12 @@ description: Migrates a Sanity Studio from v6 to v7 by running the official `stu
 
 You run the migration for the user, not just describe it. The codemod does the mechanical part. Your job is everything after it: the steps it leaves for a person, done as far as you can do them safely, and an honest account at the end.
 
-## The command, and the preview period
+## The command
 
-During the preview, run the CLI from its preview build. `<flags>` are the ones each step below gives:
+Run the latest Sanity CLI. `<flags>` are the ones each step below gives:
 
 ```sh
-npx --yes https://pkg.pr.new/sanity-io/cli/@sanity/cli@389b9c6c codemod studio-v7 <flags>
+npx --yes @sanity/cli@latest codemod studio-v7 <flags>
 ```
 
 You run it twice: a dry run with `--dry --json`, which changes nothing and tells you what the codemod found and what it needs to know, then the real run with `--json` and the user's answers.
@@ -25,9 +25,7 @@ With `--json`, stdout carries one JSON document and nothing else, and progress g
 | `needs-input` | 2 | It stopped before changing anything. `error` says what's missing: answers it needs (`prepare` has the questions), or packages to update first (`prepare.majorUpgrades`). |
 | `failed` | 1 | The transform or the package install failed. `error` says which. A failed install doesn't undo the code changes. A failed transform, usually a file it couldn't parse, leaves the other files migrated and skips the install and the report: its stderr names the file. |
 
-This is a preview build of the Sanity CLI, and Studio v7 is not released yet. Until it is, the codemod installs v7's `next-major` prerelease, with every package released with `sanity` at the same build. Say in the first sentence of the report that the Studio now runs a v7 **prerelease**. The ranges it saves (`^7.0.0-next-major.…`) accept the stable release, so once v7 is out the user only needs to update those packages.
-
-Once `studio-v7` ships in a CLI release, replace the `npx` prefix with `npx sanity@latest`. The codemod then installs `^7`, and this paragraph no longer applies.
+If Studio v7 isn't released yet, the codemod installs its `next-major` prerelease instead, with every package released with `sanity` at the same build: the installed `sanity` version then contains `next-major`. Say so in the first sentence of the report. The ranges it saves (`^7.0.0-next-major.…`) accept the stable release, so once v7 is out the user only needs to update those packages.
 
 ## Rules that keep the migration trustworthy
 
