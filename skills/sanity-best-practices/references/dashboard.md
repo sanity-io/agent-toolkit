@@ -33,14 +33,14 @@ Read `sanity.cli.ts` before running `dev` or `deploy`:
 
 ## Create
 
-`sanity init --dashboard` scaffolds a Studio or app with `defineApplication`. The flag is beta; if `npx sanity@latest init --help` does not list it, the installed CLI predates it.
+`sanity init --dashboard` scaffolds a Studio or app with `defineApplication`. The flag is beta; if `npm create sanity@latest -- --help` does not list it, the installed CLI predates it.
 
 ```bash
 # App SDK app
-npx sanity@latest init --dashboard --template app-quickstart --organization <org-id> --output-path . --typescript
+npm create sanity@latest -- --dashboard --template app-quickstart --organization <org-id> --output-path . --typescript
 
 # Studio
-npx sanity@latest init --dashboard --project <project-id> --dataset production --template clean --typescript --output-path studio
+npm create sanity@latest -- --dashboard --project <project-id> --dataset production --template clean --typescript --output-path studio
 ```
 
 `--dashboard` is ignored for remote templates and Next.js projects.
