@@ -26,7 +26,7 @@ Each message has these parts, in plain text:
 ```text
 Studio v7 migration: <one-line summary>
 
-Codemod: <the CLI it ran, such as the preview `@sanity/cli@<hash>`, or the CLI version>, sanity <from> → <to>
+Codemod: @sanity/cli <the version it ran, from `npx --yes @sanity/cli@latest --version`>, sanity <from> → <to>
 Finding: <type and migration id or export name, such as `config / beta-comments` or `removed-in-use / useSource`, or "none: not reported">
 What happened: <what the codemod or skill did, or what broke, and the error message with paths and names made generic>
 Expected: <what should have happened>
