@@ -25,8 +25,6 @@ With `--json`, stdout carries one JSON document and nothing else, and progress g
 | `needs-input` | 2 | It stopped before changing anything. `error` says what's missing: answers it needs (`prepare` has the questions), or packages to update first (`prepare.majorUpgrades`). |
 | `failed` | 1 | The transform or the package install failed. `error` says which. A failed install doesn't undo the code changes. A failed transform, usually a file it couldn't parse, leaves the other files migrated and skips the install and the report: its stderr names the file. |
 
-If Studio v7 isn't released yet, the codemod installs its `next-major` prerelease instead, with every package released with `sanity` at the same build: the installed `sanity` version then contains `next-major`. Say so in the first sentence of the report. The ranges it saves (`^7.0.0-next-major.…`) accept the stable release, so once v7 is out the user only needs to update those packages.
-
 ## Rules that keep the migration trustworthy
 
 1. **Git is the safety net and the review surface.** Start from a clean working tree, and never commit for the user. Every change you make must be visible in `git diff` when you finish.
@@ -78,7 +76,7 @@ The dry run's `finalize` also previews the report (`findings` and `summary`, the
 
 Run it for real with `--json --option scheduled-publishing=<answer>`, plus `--option major-upgrades=<names>` if step 2b gave you names. The option is applied as given, without new lookups, so pass it even when you only confirmed the suggestion.
 
-The codemod changes the code, then upgrades packages: `sanity` and the packages released with it to v7, the other Sanity packages and plugins to their latest versions, and React and styled-components to the ranges v7 needs. It keeps `@sanity/ui` and `@sanity/icons` at the versions the project already uses, so don't upgrade them either (see `references/findings.md`). **An install failure doesn't undo the code changes**: the status is `failed`, with the install error, and the report is still written to `sanity-v7-migration.json`. Note the error and carry on: you resolve it in step 5.
+The codemod changes the code, then upgrades packages: `sanity` and the packages released with it to `^7`, the other Sanity packages and plugins to their latest versions, and React and styled-components to the ranges v7 needs. It keeps `@sanity/ui` and `@sanity/icons` at the versions the project already uses, so don't upgrade them either (see `references/findings.md`). **An install failure doesn't undo the code changes**: the status is `failed`, with the install error, and the report is still written to `sanity-v7-migration.json`. Note the error and carry on: you resolve it in step 5.
 
 **A transform failure stops it before the install and the report.** The files it could transform are already migrated. Read stderr for the file it couldn't parse. Code that builds today parses, so it's usually a file the build never reads, such as a fixture or a script with syntax for another tool: ask the user whether to fix it or to leave that kind of file out with `--extensions`. Then run the codemod again: it changes nothing it already changed.
 
