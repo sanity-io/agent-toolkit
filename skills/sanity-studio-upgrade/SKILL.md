@@ -54,6 +54,10 @@ These are referred to by number throughout the reference files, so they are stat
 
 R6 and R7 exist because both have already produced confident, wrong, specific advice: a Node version reported as unsupported when it was fine, and a required code edit filed under "already satisfied". They are cheap to run and they fail silently when skipped.
 
+## Planning versus doing: v6 to v7
+
+This skill plans. If the Studio is on v6 and the user wants the migration to v7 **carried out**, not planned, use the `sanity-studio-v7-migration` skill instead: it runs the official `studio-v7` codemod and finishes the steps it leaves. For a Studio below v6, plan the way to v6 here first.
+
 ## Scope: v3 and later
 
 This skill plans upgrades from Studio v3 onward. **Studio v2 is out of scope and is a hard stop.**
