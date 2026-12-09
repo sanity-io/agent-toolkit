@@ -255,6 +255,15 @@ count(*[_type == "post" && defined(slug.current)])
 }
 ```
 
+### Semantic Search
+On a dataset with [Dataset Embeddings](https://www.sanity.io/docs/content-lake/dataset-embeddings) enabled, rank by meaning with `text::semanticSimilarity()`. It is only valid inside `score()`, and errors on datasets without embeddings. Filter first, then order by `_score` and slice. Do not use embeddings indexes or the `semantic_search` MCP tool; they use the legacy Embeddings Index API, which is being retired.
+
+```groq
+*[_type == "article"]
+  | score(text::semanticSimilarity($q))
+  | order(_score desc)[0...10]{_id, title, _score}
+```
+
 ## 6. Performance Rules
 
 ### Optimizable vs Non-Optimizable Filters
