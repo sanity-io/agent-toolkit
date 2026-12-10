@@ -99,7 +99,7 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 
 | Tool | Use For |
 |------|---------|
-| `query_documents` | Run GROQ queries |
+| `query_documents` | Run GROQ queries, including semantic search with `text::semanticSimilarity()` on datasets with Dataset Embeddings enabled |
 | `get_document` | Fetch a single document by exact ID |
 | `create_documents` | Create draft documents from structured content, or version documents when a release ID is provided |
 | `patch_documents` | Apply precise modifications to document fields; published documents are edited by creating/updating a draft |
@@ -146,7 +146,6 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 | `create_project` | Create a new Sanity project |
 | `list_datasets` / `create_dataset` / `update_dataset` | Manage datasets |
 | `add_cors_origin` | Add CORS origins for client-side requests |
-| `list_embeddings_indices` / `semantic_search` | Semantic search on embeddings |
 
 **Critical:** After schema changes, deploy with `deploy_schema` so content tools see the latest schema. If using an MCP-managed Studio, redeploy it with `deploy_studio` after schema changes.
 
