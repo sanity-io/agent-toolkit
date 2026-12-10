@@ -10,7 +10,7 @@ I'll help you deploy your schema to the Sanity Content Lake.
 ## Why Deploy Schema?
 
 Schema deployment is **required** for:
-- ⚠️ **MCP Server content operations** (`create_documents`, `patch_documents`) to use the latest schema
+- **MCP Server content operations** to use the latest schema
 - Embedded Studios
 - Scheduled Publishing
 - Cloud Functions with schema validation
@@ -33,7 +33,7 @@ npx sanity schemas deploy
    - Confirm success
 
 3. **Post-Deploy Verification**
-   - Use MCP `get_schema` to verify deployment
+   - Inspect the deployed schema with MCP
    - Confirm new types/fields are available
 
 ## When to Deploy
