@@ -21,7 +21,7 @@ npx sanity typegen generate  # Generate TypeScript types
 # Development
 npx sanity dev               # Start Studio dev server
 npx sanity build             # Build Studio for production
-npx sanity deploy            # Deploy Studio to Sanity hosting
+npx sanity deploy            # Deploy Studio or app (check deployment.appId first)
 
 # Blueprints (infrastructure as code)
 npx sanity blueprints init    # Initialize a Blueprint and create a Stack
@@ -72,6 +72,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **TypeGen** | `typegen`, `typescript`, `types`, `infer`, `satisfies`, `type generation` | `skills/sanity-best-practices/references/typegen.md` |
 | **App SDK** | `app sdk`, `custom app`, `useDocuments`, `useDocument`, `DocumentHandle`, `SanityApp`, `sdk-react` | `skills/sanity-best-practices/references/app-sdk.md` |
 | **Dashboard** | `dashboard`, `defineApplication`, `init --dashboard`, `sdk-react/dashboard`, `deployment.appId`, `app visibility`, `deploy --external`, `bridge.js`, `hide in dashboard` | `skills/sanity-best-practices/references/dashboard.md` |
+| **Deploy** | `sanity deploy`, `deploy`, `appId`, `deployment.appId`, `studioHost`, `hosting`, `duplicate deployment` | `skills/sanity-best-practices/references/deploy.md` |
 | **Blueprints** | `blueprints`, `IaC`, `infrastructure`, `stack`, `defineBlueprint`, `sanity.blueprint.ts`, `blueprints deploy` | `skills/sanity-best-practices/references/blueprints.md` |
 | **Security / Tokens** | `token`, `api key`, `secret`, `env var`, `NEXT_PUBLIC`, `SANITY_STUDIO_`, `viewer token`, `public dataset`, `private dataset`, `visibility`, `leaked`, `mobile app` | `skills/sanity-best-practices/references/security.md` |
 | **Sanity Functions & Webhooks** | `functions`, `webhook`, `serverless`, `event handler`, `documentEventHandler`, `defineDocumentFunction`, `sanity.blueprint.ts` | `skills/sanity-best-practices/references/functions.md` |
@@ -157,6 +158,7 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
   - Run `deploy_schema` after schema changes so MCP content tools use the latest schema. If a local Studio exists, update schema files first to keep them in sync with the deployed schema. If using an MCP-managed Studio, run `deploy_studio` after `deploy_schema`.
   - Follow the "Deprecation Pattern" when removing fields (ReadOnly -> Hidden -> Deprecated).
   - Run `npm run typegen` after schema or query changes (or enable automatic generation with `typegen.enabled: true` in `sanity.cli.ts`).
+  - Check `deployment.appId` in `sanity.cli.ts` before `sanity deploy`, and save the ID a first deploy prints there. If it is missing and the CLI offers to create a new deployment or fails about existing ones, ask the user which deployment to update.
 - **Ask First:**
   - Before modifying `sanity.config.ts`.
   - Before deleting any schema definition file.
