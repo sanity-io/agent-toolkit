@@ -115,7 +115,7 @@ While the project is unclaimed:
 - Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
 - `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, `npx sanity@latest mcp configure`, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
 
-With `--no-scaffold`, no env file is written, so do not copy the token out of the command output yourself. Tell the user where it is: `npx sanity@latest projects unclaimed --project <projectId>` shows it in their own terminal, and they can store it where their setup needs it.
+With `--no-scaffold`, no env file is written and the CLI saves the token in its local recovery file instead of printing it. Do not read or print the token yourself: tell the user to run `npx sanity@latest projects unclaimed --project <projectId>` to find the recovery file path and token field, then store it where their setup needs it.
 
 If you lose the project details, recover the existing project instead of creating a duplicate:
 
@@ -123,7 +123,7 @@ If you lose the project details, recover the existing project instead of creatin
 npx sanity@latest projects unclaimed
 ```
 
-This lists the project ID, dataset, claim link, and deadline for unclaimed projects created on this machine, and leaves out the token. If the token is also missing from `sanity/.env.local`, do not fetch it yourself: ask the user to run `npx sanity@latest projects unclaimed --project <projectId>` in their own terminal and add the token to that file.
+This lists the project ID, dataset, claim link, and deadline for unclaimed projects created on this machine, and leaves out the token. If the token is also missing from `sanity/.env.local`, do not read it yourself: ask the user to run `npx sanity@latest projects unclaimed --project <projectId>` in their own terminal to find the recovery file path and token field, then add the token to that file.
 
 ---
 

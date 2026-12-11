@@ -64,6 +64,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Singletons** | `singleton`, `document.singletons`, `defineSingleton`, `settings document`, `sanity-plugin-singleton-management` | `skills/sanity-singletons/SKILL.md` |
 | **Form Component Suspense** | `custom input`, `components.input`, `components.field`, `components.item`, `form.components`, `Suspense`, `suspended without a <Suspense> boundary`, `React.lazy`, `layout shift` | `skills/sanity-form-component-suspense/SKILL.md` |
 | **Studio Listeners** | `listener`, `listenQuery`, `documentStore.listenQuery`, `client.listen`, `useListeningQuery`, `useValidationStatus`, `useDocumentPairPermissions`, `unstable_observeDocument`, `real-time`, `live data`, `Trying to connect`, `EventSource`, `too many tabs` | `skills/sanity-studio-listeners/SKILL.md` |
+| **Studio v7 Migration** | `studio v7`, `sanity 7`, `upgrade to v7`, `migrate to v7`, `codemod studio-v7`, `sanity-v7-migration.json` | `skills/sanity-studio-v7-migration/SKILL.md` |
 | **Localization** | `i18n`, `translation`, `localization`, `language`, `multilingual`, `localized singleton` | `skills/sanity-best-practices/references/localization.md` |
 | **SEO** | `seo`, `metadata`, `sitemap`, `og image`, `open graph`, `json-ld`, `redirect` | `skills/sanity-best-practices/references/seo.md` |
 | **Shopify/Hydrogen** | `shopify`, `hydrogen`, `e-commerce`, `storefront`, `sanity connect` | `skills/sanity-best-practices/references/hydrogen.md` |
@@ -73,6 +74,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Dashboard** | `dashboard`, `defineApplication`, `init --dashboard`, `sdk-react/dashboard`, `deployment.appId`, `app visibility`, `deploy --external`, `bridge.js`, `hide in dashboard` | `skills/sanity-best-practices/references/dashboard.md` |
 | **Deploy** | `sanity deploy`, `deploy`, `appId`, `deployment.appId`, `studioHost`, `hosting`, `duplicate deployment` | `skills/sanity-best-practices/references/deploy.md` |
 | **Blueprints** | `blueprints`, `IaC`, `infrastructure`, `stack`, `defineBlueprint`, `sanity.blueprint.ts`, `blueprints deploy` | `skills/sanity-best-practices/references/blueprints.md` |
+| **Security / Tokens** | `token`, `api key`, `secret`, `env var`, `NEXT_PUBLIC`, `SANITY_STUDIO_`, `viewer token`, `public dataset`, `private dataset`, `visibility`, `leaked`, `mobile app` | `skills/sanity-best-practices/references/security.md` |
 | **Sanity Functions & Webhooks** | `functions`, `webhook`, `serverless`, `event handler`, `documentEventHandler`, `defineDocumentFunction`, `sanity.blueprint.ts` | `skills/sanity-best-practices/references/functions.md` |
 
 ### Using the Knowledge Router
@@ -99,7 +101,7 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 
 | Tool | Use For |
 |------|---------|
-| `query_documents` | Run GROQ queries |
+| `query_documents` | Run GROQ queries, including semantic search with `text::semanticSimilarity()` on datasets with Dataset Embeddings enabled |
 | `get_document` | Fetch a single document by exact ID |
 | `create_documents` | Create draft documents from structured content, or version documents when a release ID is provided |
 | `patch_documents` | Apply precise modifications to document fields; published documents are edited by creating/updating a draft |
@@ -146,7 +148,6 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 | `create_project` | Create a new Sanity project |
 | `list_datasets` / `create_dataset` / `update_dataset` | Manage datasets |
 | `add_cors_origin` | Add CORS origins for client-side requests |
-| `list_embeddings_indices` / `semantic_search` | Semantic search on embeddings |
 
 **Critical:** After schema changes, deploy with `deploy_schema` so content tools see the latest schema. If using an MCP-managed Studio, redeploy it with `deploy_studio` after schema changes.
 
