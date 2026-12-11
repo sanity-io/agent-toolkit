@@ -341,11 +341,12 @@ claude mcp add Sanity -t http https://mcp.sanity.io --scope user
 
 ### Client Bundle Warning (Vite-based frameworks)
 
-React Router, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
+React Router, TanStack Start, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
 
 For publishable values (`projectId`, `dataset`, `apiVersion`, public studio URL), use the framework's client-safe env mechanism:
 
 - React Router / Remix: `import.meta.env.VITE_*`
+- TanStack Start: `import.meta.env.VITE_*` (read secrets from `process.env` per-request inside `.handler()`, never at module scope)
 - SvelteKit: `$env/static/public`
 - Astro: `import.meta.env.PUBLIC_*`
 - Nuxt: `useRuntimeConfig().public`
@@ -363,6 +364,7 @@ The working directory is often a parent folder with the Studio and the app side 
 | Dependency | Framework | Rule File |
 |------------|-----------|-----------|
 | `next` | Next.js | `nextjs.md` |
+| `@tanstack/react-start` | TanStack Start | `tanstack.md` |
 | `@remix-run/react` or `react-router` | React Router / Remix | `remix.md` |
 | `svelte` or `@sveltejs/kit` | SvelteKit | `svelte.md` |
 | `nuxt` | Nuxt | `nuxt.md` |
@@ -527,6 +529,7 @@ Editing, and the standalone Studio architecture—follow `nextjs.md`.
 
 For non-Next.js frameworks, read the corresponding rule file and follow its integration guide:
 
+- **TanStack Start:** `tanstack.md`
 - **React Router / Remix:** `remix.md`
 - **SvelteKit:** `svelte.md`
 - **Nuxt:** `nuxt.md`
@@ -572,6 +575,7 @@ Just ask about any of these!"
 | Framework | Client-Side Prefix | Example |
 |-----------|-------------------|---------|
 | Next.js | `NEXT_PUBLIC_` | `NEXT_PUBLIC_SANITY_PROJECT_ID` |
+| TanStack Start | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | React Router / Remix | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | SvelteKit | `PUBLIC_` | `PUBLIC_SANITY_PROJECT_ID` |
 | Nuxt | `NUXT_PUBLIC_` | `NUXT_PUBLIC_SANITY_PROJECT_ID` |
