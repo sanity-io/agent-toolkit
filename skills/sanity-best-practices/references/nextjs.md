@@ -63,9 +63,13 @@ export const { sanityFetch, SanityLive } = defineLive({
     apiVersion: '2026-02-01'
   }),
   serverToken: process.env.SANITY_API_READ_TOKEN,
-  browserToken: process.env.SANITY_API_READ_TOKEN,
+  browserToken: false, // keep the token on the server: see below
 })
 ```
+
+**Keep `browserToken: false` by default.** A `browserToken` goes to every browser with Draft Mode on. `defineEnableDraftMode` also turns Draft Mode on for shared preview links, and people who open those need no Studio login. A `browserToken` would hand each of them a reusable token with its full read access: drafts, every dataset in the project, and exports. With `browserToken: false`, server components still render drafts through `serverToken` and published content stays live. For live draft updates, relay change events through your own route, as in [Relay live draft updates through your server](https://www.sanity.io/docs/developer-guides/relay-live-draft-updates.md) (next-sanity v13+).
+
+Set `browserToken` only after telling the user about this trade-off, and only when everyone who can turn on Draft Mode may hold the token: shared previews are off for the dataset, and the token is a dedicated read token used for nothing else, so it can be rotated on its own. Either way, keep `SANITY_API_READ_TOKEN` unprefixed (never `NEXT_PUBLIC_*`), and keep `/api/draft-mode/enable` behind `defineEnableDraftMode`, which validates the Presentation secret. See the `security` rule.
 
 ### Rendering (`src/app/layout.tsx`)
 

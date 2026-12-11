@@ -73,6 +73,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **App SDK** | `app sdk`, `custom app`, `useDocuments`, `useDocument`, `DocumentHandle`, `SanityApp`, `sdk-react` | `skills/sanity-best-practices/references/app-sdk.md` |
 | **Dashboard** | `dashboard`, `defineApplication`, `init --dashboard`, `sdk-react/dashboard`, `deployment.appId`, `app visibility`, `deploy --external`, `bridge.js`, `hide in dashboard` | `skills/sanity-best-practices/references/dashboard.md` |
 | **Blueprints** | `blueprints`, `IaC`, `infrastructure`, `stack`, `defineBlueprint`, `sanity.blueprint.ts`, `blueprints deploy` | `skills/sanity-best-practices/references/blueprints.md` |
+| **Security / Tokens** | `token`, `api key`, `secret`, `env var`, `NEXT_PUBLIC`, `SANITY_STUDIO_`, `viewer token`, `public dataset`, `private dataset`, `visibility`, `leaked`, `mobile app` | `skills/sanity-best-practices/references/security.md` |
 | **Sanity Functions & Webhooks** | `functions`, `webhook`, `serverless`, `event handler`, `documentEventHandler`, `defineDocumentFunction`, `sanity.blueprint.ts` | `skills/sanity-best-practices/references/functions.md` |
 
 ### Using the Knowledge Router
