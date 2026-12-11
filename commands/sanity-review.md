@@ -53,8 +53,8 @@ Follow the `security` rule in `sanity-best-practices`. Report what you find and 
 1. **Tokens in client code**
    - No token read from a browser-exposed env var (`NEXT_PUBLIC_*`, `VITE_*`, `PUBLIC_*`, `NUXT_PUBLIC_*`, `EXPO_PUBLIC_*`, `SANITY_STUDIO_*`)
    - No `token:` in a client imported by client components, Studio config, or mobile/native code
-   - No `sk` + 100+ alphanumeric strings in source, build output, `.env*` files committed to Git, or Git history (`gitleaks detect`)
-   - Preview tokens only reach the browser through a draft-mode-gated mechanism
+   - No Sanity tokens in source, build output, committed `.env*` files or Git history. Use the masked search and the Gitleaks rule from the `security` rule: Gitleaks has no Sanity detector by default
+   - Preview tokens stay on the server: no `browserToken` and no bundled preview token, unless the user accepts that anyone who can turn on preview, including people with shared preview links, can extract it
 
 2. **Token scope**
    - Public published reads use no token
@@ -62,9 +62,9 @@ Follow the `security` rule in `sanity-best-practices`. Report what you find and 
    - Tokens labelled by app and environment, with an expiry where possible
 
 3. **Datasets and content**
-   - Each dataset's visibility is a deliberate choice (`sanity dataset visibility get <name>`)
+   - Each dataset's visibility is a deliberate choice (`sanity datasets visibility get <name>`)
    - No schema fields holding API keys, tokens, passwords or webhook secrets
-   - No secret-shaped values in exported documents (search the NDJSON from `sanity dataset export`)
+   - No secret-shaped values in documents. Use the redacted scan in the `security` rule: export without assets into a temp directory outside the project, and delete it afterwards
 
 ## Usage
 

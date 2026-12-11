@@ -25,7 +25,7 @@ How to fetch without a token:
 
 - **Published content for a public site or app:** use a public dataset with no token. `useCdn: true`, `perspective: 'published'`.
 - **Private content, drafts, or preview in a browser or app:** go through your own server (SSR, a route handler, or a small proxy) that holds the token and returns only what the client needs.
-- **Visual Editing and preview:** keep the token server-side and gate it behind Draft Mode or an equivalent. Only pass it to the browser through the framework integration's draft-mode-only mechanism (for example `defineLive`'s `browserToken`, which is sent only while Draft Mode is on). Never put a preview token in a public env var.
+- **Visual Editing and preview:** keep the token on the server. Fetch drafts in server code once the framework's draft or preview mode is on, and relay live updates through your own route instead of sending the token to the browser. Shared preview links turn preview mode on for people with no Studio login, so anything a browser receives in preview mode can reach them and be reused. Never put a preview token in a public env var.
 
 If the user asks you to put a token in client code to "just get it working", explain the risk and offer the server or proxy route instead. Don't do it silently.
 
@@ -41,7 +41,7 @@ If the user asks you to put a token in client code to "just get it working", exp
 - Before creating a dataset or wiring up a frontend, decide on visibility deliberately and tell the user what you chose:
   - Public is fine when every published document is meant to be public (a marketing site or blog).
   - Choose **private** when a dataset holds anything that isn't for the public: internal docs, unreleased content, personal data, or settings and integration config.
-- Create with `npx sanity@latest dataset create <name> --visibility private`. Check an existing dataset with `npx sanity@latest dataset visibility get <name>`.
+- Create with `npx sanity@latest datasets create <name> --visibility private`. Check an existing dataset with `npx sanity@latest datasets visibility get <name>`.
 - Switching a live dataset from public to private breaks every client that queries it without a token. Ask the user before you change it, and list the frontends that need a server-side token first.
 - Don't use the production dataset as a scratch area for tests, debug documents or experiments. Use a separate private dataset.
 
@@ -70,9 +70,69 @@ When you mint a token (see "API & Robot Tokens" in `SKILL.md` for the commands):
 
 When asked to review a Sanity project for security, or before you hand over a project you built, check these:
 
-1. **Client code and bundles:** search source and build output (`.next/static`, `dist`, `build`, Studio `dist`) for `sk[A-Za-z0-9]{100,}` and for `token:` in client-side modules. Check every env var with a public prefix, including `SANITY_STUDIO_*`.
-2. **Git history:** run `gitleaks detect` or `trufflehog git file://.` over the full history, not only `HEAD`.
-3. **Datasets:** check each dataset's visibility. Export with `npx sanity@latest dataset export <name>` and search the NDJSON for secret-shaped values (`sk…`, `AKIA…`, `ghp_…`, `xox…`, `-----BEGIN`, `password`, `secret`, `apiKey`).
+1. **Client code and bundles:** search source and build output (`.next/static`, `dist`, `build`, the Studio's `dist`). Sanity tokens are `sk` followed by 60 or more letters and digits (lengths seen so far run from about 60 to 220), and in a minified bundle nothing nearby says "sanity". This pattern matches all of them and masks each match:
+
+   ```bash
+   rg --pcre2 -o -n '(?<![A-Za-z0-9_])sk[A-Za-z0-9]{60,}(?![A-Za-z0-9_])' <paths> | sed -E 's/(sk[A-Za-z0-9]{4})[A-Za-z0-9]+/\1…/'
+   ```
+
+   Also check for `token:` in client-side modules and every env var with a public prefix, including `SANITY_STUDIO_*`.
+2. **Git history:** scan the full history, not only `HEAD`. Gitleaks' default rules have no Sanity detector, so add one that extends them. Go's regex engine has no lookarounds, so this version uses a capture group:
+
+   ```toml
+   # Save outside the checkout, e.g. "$SCAN_DIR/gitleaks.toml"
+   [extend]
+   useDefault = true
+
+   [[rules]]
+   id = "sanity-api-token"
+   description = "Sanity API token"
+   regex = '''(?:^|[^A-Za-z0-9_])(sk[A-Za-z0-9]{60,})(?:[^A-Za-z0-9_]|$)'''
+   secretGroup = 1
+   keywords = ["sk"]
+   ```
+
+   Run `gitleaks git --redact -c "$SCAN_DIR/gitleaks.toml" .` (`gitleaks detect` on versions before 8.19).
+3. **Datasets:** check each dataset's visibility with `npx sanity@latest datasets visibility get <name>`. To scan the contents, export without asset binaries into a private temporary directory outside the project, scan with masked output, and delete the export afterwards. Drafts stay in on purpose: a Viewer token can read secrets in drafts too. Run it as one script so the `trap` removes the directory even if a step fails:
+
+   ```bash
+   SCAN_DIR="$(mktemp -d)" && chmod 700 "$SCAN_DIR" && trap 'rm -rf "$SCAN_DIR"' EXIT
+   npx sanity@latest datasets export <name> "$SCAN_DIR/export.tar.gz" --no-assets
+   tar -xzf "$SCAN_DIR/export.tar.gz" -C "$SCAN_DIR"
+   cat > "$SCAN_DIR/scan.mjs" <<'EOF'
+   // Prints document ID, field path, kind and a masked value. Never prints a full secret.
+   import { readFileSync } from 'node:fs'
+   const patterns = {
+     'sanity-token': /(?<![A-Za-z0-9_])sk[A-Za-z0-9]{60,}(?![A-Za-z0-9_])/,
+     'aws-key': /\bAKIA[0-9A-Z]{16}\b/,
+     'github-token': /\b(ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}/,
+     'slack-token': /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
+     'private-key': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+   }
+   const secretKey = /pass(word)?|secret|api[_-]?key|token|private[_-]?key|credential/i
+   const mask = (s) => `${s.slice(0, 4)}… (${s.length} chars)`
+   function walk(value, path, id) {
+     if (typeof value === 'string') {
+       for (const [kind, re] of Object.entries(patterns)) {
+         const m = value.match(re)
+         if (m) console.log([id, path, kind, mask(m[0])].join('\t'))
+       }
+       const key = path.split('.').pop() ?? ''
+       if (secretKey.test(key) && value.length >= 8) console.log([id, path, 'secret-named-field', mask(value)].join('\t'))
+     } else if (value && typeof value === 'object') {
+       for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k, id)
+     }
+   }
+   for (const line of readFileSync(process.argv[2], 'utf8').split('\n')) {
+     if (!line) continue
+     const doc = JSON.parse(line)
+     walk(doc, '', doc._id)
+   }
+   EOF
+   node "$SCAN_DIR/scan.mjs" "$(find "$SCAN_DIR" -name data.ndjson | head -1)"
+   ```
+
+   Never write an export into the project, and never print or `cat` the documents. Report only the scanner's masked lines.
 4. **Tokens:** list them with `npx sanity@latest tokens list` (or in Manage → API → Tokens) and flag Editor or higher where Viewer would do, missing expiry, labels nobody can trace, and tokens unused for a long time.
 
-Report findings to the user. Don't revoke tokens yourself: a revoked token that a live site depends on causes an outage. Recommend the order: create the replacement, deploy it, then revoke the old token.
+Report findings to the user, never full secret values: not in the conversation, a commit, an issue or a PR. Don't revoke tokens yourself: a revoked token that a live site depends on causes an outage. Recommend the order: create the replacement, deploy it, then revoke the old token.

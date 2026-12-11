@@ -58,7 +58,7 @@ if (!token) {
 }
 ```
 
-**Never** expose tokens in client bundles. Pass to `defineLive` for server/browser use only when Draft Mode is enabled.
+**Never** expose tokens in client bundles. Pass the token to `defineLive` as `serverToken` and set `browserToken: false`. Shared preview links turn on Draft Mode for people with no Studio login, so a `browserToken` reaches them too. See the `nextjs` and `security` rules.
 
 ## 4. Setup: Presentation Tool
 
