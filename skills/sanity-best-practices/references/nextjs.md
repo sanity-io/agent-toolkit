@@ -63,9 +63,12 @@ export const { sanityFetch, SanityLive } = defineLive({
     apiVersion: '2026-02-01'
   }),
   serverToken: process.env.SANITY_API_READ_TOKEN,
+  // Sent to the browser only while Draft Mode is on. Never use a NEXT_PUBLIC_ var here.
   browserToken: process.env.SANITY_API_READ_TOKEN,
 })
 ```
+
+`SANITY_API_READ_TOKEN` must stay unprefixed (never `NEXT_PUBLIC_*`), and `/api/draft-mode/enable` must stay protected by `defineEnableDraftMode`, which validates the Presentation secret. Without that check, anyone could turn on Draft Mode and receive the token. See the `security` rule.
 
 ### Rendering (`src/app/layout.tsx`)
 

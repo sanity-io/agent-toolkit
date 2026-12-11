@@ -700,7 +700,7 @@ presentationTool({
 
 ### Token safety
 
-The preview client above bundles the viewer token into browser JavaScript. That is acceptable only for local development or a private, access-protected preview deployment. Never set the token for a public deployment. For production preview, fetch draft content through SSR or a server-side proxy so the token stays on the server.
+The preview client above bundles the viewer token into browser JavaScript. That is acceptable only for local development or a private, access-protected preview deployment. Never set the token for a public deployment. For production preview, fetch draft content through SSR or a server-side proxy so the token stays on the server. Leave `preview.token` empty in `environment.prod.ts`. See the `security` rule.
 
 ## 10. Error Handling
 

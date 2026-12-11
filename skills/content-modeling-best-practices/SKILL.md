@@ -22,6 +22,7 @@ Reference these guidelines when:
 2. **Single source of truth** — Avoid content duplication
 3. **Future-proof** — Design for channels that don't exist yet
 4. **Editor-centric** — Optimize for the people creating content
+5. **Content, not credentials** — Never model API keys, tokens or other secrets as fields. Anyone who can read the content can read them, and that includes every export. Store non-secret identifiers and keep secrets in server env vars.
 
 ## References
 
