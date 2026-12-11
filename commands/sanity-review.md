@@ -64,7 +64,7 @@ Follow the `security` rule in `sanity-best-practices`. Report what you find and 
 3. **Datasets and content**
    - Each dataset's visibility is a deliberate choice (`sanity datasets visibility get <name>`)
    - No schema fields holding API keys, tokens, passwords or webhook secrets
-   - No secret-shaped values in documents. Use the redacted scan in the `security` rule: export without assets into a temp directory outside the project, and delete it afterwards
+   - No secrets in documents. Run `@sanity-labs/dataset-secret-scanner-cli` as described in the `security` rule: masked output only, and no third-party live checks without the user's OK
 
 ## Usage
 

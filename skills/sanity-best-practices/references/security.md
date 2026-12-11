@@ -80,7 +80,7 @@ When asked to review a Sanity project for security, or before you hand over a pr
 2. **Git history:** scan the full history, not only `HEAD`. Gitleaks' default rules have no Sanity detector, so add one that extends them. Go's regex engine has no lookarounds, so this version uses a capture group:
 
    ```toml
-   # Save outside the checkout, e.g. "$SCAN_DIR/gitleaks.toml"
+   # Save outside the checkout, e.g. in a temporary directory
    [extend]
    useDefault = true
 
@@ -92,47 +92,21 @@ When asked to review a Sanity project for security, or before you hand over a pr
    keywords = ["sk"]
    ```
 
-   Run `gitleaks git --redact -c "$SCAN_DIR/gitleaks.toml" .` (`gitleaks detect` on versions before 8.19).
-3. **Datasets:** check each dataset's visibility with `npx sanity@latest datasets visibility get <name>`. To scan the contents, export without asset binaries into a private temporary directory outside the project, scan with masked output, and delete the export afterwards. Drafts stay in on purpose: a Viewer token can read secrets in drafts too. Run it as one script so the `trap` removes the directory even if a step fails:
+   Run `gitleaks git --redact -c <path>/gitleaks.toml .` (`gitleaks detect` on versions before 8.19).
+3. **Datasets:** check each dataset's visibility with `npx sanity@latest datasets visibility get <name>`. Scan the contents with Sanity's dataset secret scanner. It streams each dataset from the export API without writing it to disk, includes drafts, and prints only masked values with the document ID and field path. Run `npx @sanity-labs/dataset-secret-scanner-cli@latest --help` first and follow the current flags, then:
 
    ```bash
-   SCAN_DIR="$(mktemp -d)" && chmod 700 "$SCAN_DIR" && trap 'rm -rf "$SCAN_DIR"' EXIT
-   npx sanity@latest datasets export <name> "$SCAN_DIR/export.tar.gz" --no-assets
-   tar -xzf "$SCAN_DIR/export.tar.gz" -C "$SCAN_DIR"
-   cat > "$SCAN_DIR/scan.mjs" <<'EOF'
-   // Prints document ID, field path, kind and a masked value. Never prints a full secret.
-   import { readFileSync } from 'node:fs'
-   const patterns = {
-     'sanity-token': /(?<![A-Za-z0-9_])sk[A-Za-z0-9]{60,}(?![A-Za-z0-9_])/,
-     'aws-key': /\bAKIA[0-9A-Z]{16}\b/,
-     'github-token': /\b(ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}/,
-     'slack-token': /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
-     'private-key': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-   }
-   const secretKey = /pass(word)?|secret|api[_-]?key|token|private[_-]?key|credential/i
-   const mask = (s) => `${s.slice(0, 4)}… (${s.length} chars)`
-   function walk(value, path, id) {
-     if (typeof value === 'string') {
-       for (const [kind, re] of Object.entries(patterns)) {
-         const m = value.match(re)
-         if (m) console.log([id, path, kind, mask(m[0])].join('\t'))
-       }
-       const key = path.split('.').pop() ?? ''
-       if (secretKey.test(key) && value.length >= 8) console.log([id, path, 'secret-named-field', mask(value)].join('\t'))
-     } else if (value && typeof value === 'object') {
-       for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k, id)
-     }
-   }
-   for (const line of readFileSync(process.argv[2], 'utf8').split('\n')) {
-     if (!line) continue
-     const doc = JSON.parse(line)
-     walk(doc, '', doc._id)
-   }
-   EOF
-   node "$SCAN_DIR/scan.mjs" "$(find "$SCAN_DIR" -name data.ndjson | head -1)"
+   # Every dataset the user's `sanity login` session (or SANITY_AUTH_TOKEN) can read
+   npx @sanity-labs/dataset-secret-scanner-cli@latest --project <projectId>
+
+   # What anyone can read without a token (public datasets only)
+   npx @sanity-labs/dataset-secret-scanner-cli@latest --project <projectId> --dataset <name> --anonymous
    ```
 
-   Never write an export into the project, and never print or `cat` the documents. Report only the scanner's masked lines.
+   - Live checks send each secret found to its provider's API. Checking Sanity tokens against Sanity is fine, though the checks appear in the project's request logs. Don't send third-party secrets (Stripe, GitHub, AWS and others) to their providers unless the user agrees. If `--help` shows that the current version checks them by default, pass `--no-verify`, which also skips the Sanity check.
+   - Exit code `1` means it found something, not that it failed. `2` is an error.
+   - Only the current version of each document is scanned. A secret that was ever in a document stays in its history, so it must be rotated, not just deleted.
+   - Never write a dataset export into the project, and never print or `cat` documents. Report only the scanner's masked output.
 4. **Tokens:** list them with `npx sanity@latest tokens list` (or in Manage → API → Tokens) and flag Editor or higher where Viewer would do, missing expiry, labels nobody can trace, and tokens unused for a long time.
 
 Report findings to the user, never full secret values: not in the conversation, a commit, an issue or a PR. Don't revoke tokens yourself: a revoked token that a live site depends on causes an outage. Recommend the order: create the replacement, deploy it, then revoke the old token.
