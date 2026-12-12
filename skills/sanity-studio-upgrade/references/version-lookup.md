@@ -207,7 +207,7 @@ When pointing at a successor for something deprecated, do all of the above plus:
 
 The references in this skill cover known items up to a fixed date. For anything after it, and to catch items released in minor versions without a breaking-change label, read the changelog.
 
-**Via the Sanity MCP server, if connected.** `search_docs` and `read_docs` are the most reliable route and return clean markdown.
+**Via the Sanity MCP server, if connected.** Use the available documentation tools to find and read the relevant pages.
 
 ```
 search_docs("Studio v6 breaking changes")

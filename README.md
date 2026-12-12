@@ -274,25 +274,7 @@ Install the skill references locally to teach your editor Sanity best practices:
 
 ### MCP tools
 
-With MCP connected, your AI can use tools like:
-- `query_documents` — run GROQ queries directly
-- `create_documents` — create draft documents from structured content, or version documents when a release ID is provided
-- `patch_documents` — surgical edits to existing documents; published documents are edited by creating or updating drafts
-- `publish_documents` / `unpublish_documents` — manage document lifecycle
-- `deploy_schema` / `get_schema` — deploy MCP-managed schemas and inspect deployed schemas
-- `deploy_studio` — deploy a hosted Studio bound to an MCP-managed schema
-- `create_release` / `list_releases` — create and inspect Content Releases
-- `create_version` — create version documents for releases
-- `generate_image` / `transform_image` — AI image generation and editing
-- `whoami` — verify the authenticated Sanity user
-- `get_project_studios` — list Studio applications linked to a project
-- `search_docs` / `read_docs` — search and read Sanity documentation
-- `list_sanity_rules` / `get_sanity_rules` — load agent rules on demand
-- `give_feedback` — report MCP tool errors, missing capabilities, confusing output, or documentation issues
-
-MCP-managed schemas are resolved before Studio-deployed and legacy schemas. If you deploy schema changes with `deploy_schema`, redeploy any matching MCP-managed Studio with `deploy_studio` so it picks up the latest schema. `generate_image`, `transform_image`, and `create_version` with an `instruction` consume Sanity AI credits.
-
-See the [full list of available tools](https://www.sanity.io/docs/ai/mcp-server#available-tools).
+With MCP connected, your agent can query and edit content, work with releases, inspect and deploy schemas, and find Sanity guidance. Your client discovers the tools and arguments available to your connection. See the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#available-tools) for capabilities and setup.
 
 ### Agent skills
 
@@ -332,7 +314,7 @@ Just say: "Get started with Sanity" to begin.
 
 ## Repository structure
 
-> **Note:** The reference files in `skills/sanity-best-practices/references/` are the canonical content for the Sanity MCP server's `list_sanity_rules` / `get_sanity_rules` tools. Each file must have valid `name` and `description` frontmatter — rule names are derived from filenames (e.g., `nextjs.md` → `nextjs`).
+> **Note:** The Sanity MCP server serves the files in `skills/sanity-best-practices/references/` as rules. Each file needs `name` and `description` frontmatter. The rule name comes from the filename, so `nextjs.md` becomes `nextjs`.
 
 ```text
 sanity-io/agent-toolkit/

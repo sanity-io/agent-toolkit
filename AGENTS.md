@@ -37,7 +37,7 @@ npx sanity --help               # List all CLI commands
 
 ## Knowledge Router
 
-If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanity_rules` and `get_sanity_rules` to load always up-to-date rules on demand. Otherwise, use the table below to find local reference files.
+If the Sanity MCP server (`https://mcp.sanity.io`) is available, use its rules tools to find and load the relevant rules. Otherwise, use the table below to find local reference files.
 
 > For the full reference index, see `skills/sanity-best-practices/SKILL.md`.
 
@@ -92,69 +92,17 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 - Build scalable content platforms, not just websites.
 - **Detect the user's framework** from `package.json` and consult the appropriate reference file.
 
-## MCP Server (Preferred for Content Operations)
+## MCP server
 
-**Prefer** MCP tools over writing scripts for content operations:
+Use the tool definitions your client exposes for the connected Sanity MCP server. They describe the tools available to you and the arguments they accept. Reuse definitions the client has already loaded. If a tool is missing or its argument schema appears stale, refresh discovery through the client before choosing a fallback.
 
-**Content Operations:**
-
-| Tool | Use For |
-|------|---------|
-| `query_documents` | Run GROQ queries, including semantic search with `text::semanticSimilarity()` on datasets with Dataset Embeddings enabled |
-| `get_document` | Fetch a single document by exact ID |
-| `create_documents` | Create draft documents from structured content, or version documents when a release ID is provided |
-| `patch_documents` | Apply precise modifications to document fields; published documents are edited by creating/updating a draft |
-| `publish_documents` | Publish one or more drafts |
-| `unpublish_documents` | Unpublish documents (move back to drafts) |
-| `discard_drafts` | Discard drafts while keeping published documents |
-
-**Schema & Development:**
-
-| Tool | Use For |
-|------|---------|
-| `get_schema` | Get full schema of the current workspace (MCP-managed first, then Studio-deployed, then legacy schema) |
-| `list_workspace_schemas` | List all available workspace schema names |
-| `deploy_schema` | Deploy MCP-managed schema types to the cloud |
-| `deploy_studio` | Deploy a hosted Studio bound to an MCP-managed schema |
-| `search_docs` / `read_docs` | Search and read Sanity documentation |
-| `list_sanity_rules` / `get_sanity_rules` | Load best-practice development rules |
-| `give_feedback` | Report MCP tool errors, missing capabilities, confusing output, or documentation issues |
-
-**Media & AI:**
-
-| Tool | Use For |
-|------|---------|
-| `generate_image` | AI image generation for a document field |
-| `transform_image` | AI transformation of an existing image |
-
-**Releases:**
-
-| Tool | Use For |
-|------|---------|
-| `create_release` | Create a release for coordinated content changes |
-| `list_releases` | List active, scheduled, published, or archived releases |
-| `create_version` | Create a version document for a release |
-| `version_discard` | Discard document versions from a release |
-| `version_unpublish_document` | Mark document to be unpublished when release runs |
-
-**Project Management:**
-
-| Tool | Use For |
-|------|---------|
-| `whoami` | Verify the authenticated Sanity user |
-| `list_projects` / `list_organizations` | List projects and organizations |
-| `get_project_studios` | List Studio applications linked to a project |
-| `create_project` | Create a new Sanity project |
-| `list_datasets` / `create_dataset` / `update_dataset` | Manage datasets |
-| `add_cors_origin` | Add CORS origins for client-side requests |
-
-**Critical:** After schema changes, deploy with `deploy_schema` so content tools see the latest schema. If using an MCP-managed Studio, redeploy it with `deploy_studio` after schema changes.
+Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#available-tools) to explore capabilities and troubleshoot.
 
 ## Boundaries
 - **Always:**
   - Use `defineQuery` for all GROQ queries.
   - Prefer MCP tools for content operations (query, create, update, patch). For bulk migrations or when MCP is unavailable, NDJSON scripts are a valid alternative. Never use NDJSON scripts when MCP tools can accomplish the same task more simply.
-  - Run `deploy_schema` after schema changes so MCP content tools use the latest schema. If a local Studio exists, update schema files first to keep them in sync with the deployed schema. If using an MCP-managed Studio, run `deploy_studio` after `deploy_schema`.
+  - Deploy schema changes before using MCP content tools so they see the latest schema. If a local Studio exists, update its schema files first. If using an MCP-managed Studio, redeploy it after deploying the schema.
   - Follow the "Deprecation Pattern" when removing fields (ReadOnly -> Hidden -> Deprecated).
   - Run `npm run typegen` after schema or query changes (or enable automatic generation with `typegen.enabled: true` in `sanity.cli.ts`).
 - **Ask First:**

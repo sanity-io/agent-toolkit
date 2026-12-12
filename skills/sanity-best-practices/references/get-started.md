@@ -240,7 +240,7 @@ npx sanity@latest documents query '*[_type == "<primaryDocumentType>"][0...5]'
 ```
 To seed sample content on an unclaimed project, write a JSON array to `seed.json` and run `npx sanity@latest documents create seed.json` from `sanity/` (then `npx sanity@latest documents validate --yes`).
 
-**On an account-owned project with MCP, use `query_documents` to check:**
+**On an account-owned project with MCP, run this GROQ query to check:**
 ```
 *[_type == "<primaryDocumentType>"][0...5]
 ```
@@ -262,7 +262,7 @@ such as `post`, `product`, or `project`.
 
 If migrating from another CMS or files:
 - See `migration.md` and the `sanity-migration` skill for guidance
-- Use MCP content tools such as `create_documents` and `patch_documents` after converting content to structured Sanity documents
+- After converting content to structured Sanity documents, use MCP to create documents or update existing ones
 
 ### Step 2b: Generate Sample Content (MCP)
 
