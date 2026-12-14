@@ -364,7 +364,7 @@ sanity-io/agent-toolkit/
 └── skills/                        # Agent skills (agentskills.io format)
     ├── sanity-best-practices/     # Comprehensive Sanity skill
     │   ├── SKILL.md               # Skill definition and quick reference
-    │   └── references/            # Canonical content (26 guides)
+    │   └── references/            # Canonical content (28 guides)
     │       ├── get-started.md     # Onboarding guide
     │       ├── nextjs.md          # Next.js integration
     │       ├── groq.md            # GROQ patterns & performance

@@ -260,6 +260,7 @@ This pattern works for both Page Builder blocks (`pageBuilder[]`) and Portable T
 | Framework | Loader Package | Key Components |
 | :--- | :--- | :--- |
 | **Next.js** | `next-sanity` | `<VisualEditing />`, `defineLive`, `usePresentationQuery` |
+| **TanStack Start** | `@sanity/client` + `@sanity/visual-editing` | `createServerFn`, `validatePreviewUrl`, `enableVisualEditing` |
 | **Remix** | `@sanity/react-loader` | `createQueryStore`, `useLiveMode`, `enableVisualEditing` |
 | **Svelte** | `@sanity/svelte-loader` | `createRequestHandler`, `useLiveMode`, `enableVisualEditing` |
 | **Nuxt** | `@nuxtjs/sanity` | Automatic via module config (`visualEditing: {}`) |

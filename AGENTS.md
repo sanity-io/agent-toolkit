@@ -51,6 +51,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Markdown Import** | `markdown`, `mdx`, `frontmatter`, `static content`, `README import`, `markdown files` | `skills/sanity-migration/references/markdown.md` |
 | **HTML / Portable Text Import** | `html`, `portable text import`, `block-tools`, `htmlToBlocks` | `skills/sanity-best-practices/references/migration.md` |
 | **Next.js** | `next.js`, `app router`, `server component`, `fetch` | `skills/sanity-best-practices/references/nextjs.md` |
+| **TanStack Start** | `tanstack`, `tanstack start`, `createServerFn`, `lovable` | `skills/sanity-best-practices/references/tanstack.md` |
 | **Nuxt** | `nuxt`, `vue`, `nuxt.js` | `skills/sanity-best-practices/references/nuxt.md` |
 | **Angular** | `angular`, `signals`, `resource api` | `skills/sanity-best-practices/references/angular.md` |
 | **Astro** | `astro`, `islands` | `skills/sanity-best-practices/references/astro.md` |
