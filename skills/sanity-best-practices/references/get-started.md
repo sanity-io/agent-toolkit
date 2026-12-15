@@ -113,7 +113,8 @@ The default command writes the robot token to `sanity/.env.local` as `SANITY_AUT
 
 While the project is unclaimed:
 - Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
-- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, `npx sanity@latest mcp configure`, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- Sanity MCP tools reach the project only after it is claimed and the user signs in from their editor. If their editor does not have the Sanity MCP server yet, offer `npx sanity@latest mcp configure` now (ask first). It needs no account, so MCP is ready once they claim. Some editors only load it after a restart.
 
 With `--no-scaffold`, no env file is written and the CLI saves the token in its local recovery file instead of printing it. Do not read or print the token yourself: tell the user to run `npx sanity@latest projects unclaimed --project <projectId>` to find the recovery file path and token field, then store it where their setup needs it.
 

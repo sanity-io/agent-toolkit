@@ -10,7 +10,7 @@ npx sanity@latest new --instructions        # Print the current sanity.new setup
 npx sanity@latest new "<name>" --yes        # Create an unclaimed project + Studio + Next.js scaffold
 npx sanity@latest projects unclaimed        # List unclaimed projects created on this machine
 
-# MCP Setup (account-owned or claimed projects)
+# MCP Setup (on unclaimed projects, tools work after claiming)
 npx sanity@latest mcp configure  # Configure MCP for your AI editor
 
 # Schema & Types
