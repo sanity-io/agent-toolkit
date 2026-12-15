@@ -49,7 +49,7 @@ The repo uses npm (not pnpm).
 2. Install dependencies with `npm ci`
 3. Make your changes in `skills/<skill-name>/`
 4. Run `npm run validate:all` to check Agent Skills, Agent Plugins, and client plugin validity
-5. Submit a PR
+5. Submit a PR. This repo is public: don't name internal repositories or link to internal URLs such as private repos or Slack in commit messages, PR titles or PR bodies. Linear ticket IDs are fine.
 
 ### Adding to an existing skill
 
