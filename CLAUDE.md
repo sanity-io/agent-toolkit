@@ -1,0 +1,1 @@
+This repository is public. Commit messages, PR titles and PR bodies must not name internal repositories or link to internal URLs such as private repos or Slack. Linear ticket IDs are fine. See CONTRIBUTING.md.
