@@ -17,6 +17,6 @@ Not tied to a boundary, but worth checking on any span.
 
 Note that `studioHost` does not appear in the CLI configuration reference's property table while the deployment documentation uses it. That inconsistency is worth flagging to the reader as something to confirm, but it is not itself evidence that the CLI option is being removed. Describe the current documented state and do not speculate about future releases.
 
-`deployment.appId` is **not** a replacement for `studioHost`. `appId` identifies an already-deployed Studio and exists to enable fine-grained auto-update version selection. The two are complementary, and `appId` provides little benefit while `autoUpdates` is `false`.
+`deployment.appId` is **not** a replacement for `studioHost`. `appId` identifies an already-deployed Studio: `sanity deploy` and `sanity undeploy` target it ahead of `studioHost`, and it enables fine-grained auto-update version selection. The two are complementary. A project with neither set gets a hostname prompt on every deploy, which is how duplicate Studios get created.
 
 **Deploying and hostname assignment.** Hostname assignment happens through the CLI. A first `sanity deploy` prompts for a hostname interactively. `sanity deploy --url <hostname>` sets it non-interactively, `--title` names a newly created studio, and `--dry-run` reports what would be created without creating it, which is useful when rolling out across many deployments. Renaming, hiding from Dashboard, and removing a studio are available on the project's Studios tab in Sanity Manage.
