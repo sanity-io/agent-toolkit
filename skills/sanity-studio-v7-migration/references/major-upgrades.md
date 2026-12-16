@@ -1,6 +1,6 @@
 # Packages the upgrade takes across a major version
 
-The codemod upgrades every `@sanity/*` package and every package with `sanity` in its name to its latest version, except `@sanity/ui` and `@sanity/icons`, which it keeps at the project's versions. When that crosses a major version (or, below 1.0.0, a minor version), the release can break more than Studio v7 compatibility, so the codemod stops before changing anything. The dry run lists them in `prepare.majorUpgrades.packages`, each with `name`, `from` (the installed version), `to` (the latest) and `url` (its npm page). Packages in `prepare.majorUpgrades.unchecked` couldn't be looked up: check them the same way by hand with `npm view <name> version`.
+The codemod upgrades every `@sanity/*` package and every package with `sanity` in its name to its latest version, except the project’s direct `@sanity/ui` and `@sanity/icons` dependencies. When that crosses a major version (or, below 1.0.0, a minor version), the release can break more than Studio v7 compatibility, so the codemod stops before changing anything. The dry run lists them in `prepare.majorUpgrades.packages`, each with `name`, `from` (the installed version), `to` (the latest) and `url` (its npm page). Packages in `prepare.majorUpgrades.unchecked` couldn't be looked up: check them the same way by hand with `npm view <name> version`.
 
 Work through every package in the list before the real run, even when the user would rather upgrade everything and see what breaks. (At a terminal, the codemod offers that itself. Here, you go through each package with them, because that's how a broken upgrade gets caught before it ships.) For each one:
 
@@ -8,9 +8,9 @@ Work through every package in the list before the real run, even when the user w
 
 Collect the release notes for every version after `from` up to and including `to`, from the first of these that has them:
 
-1. The package's `CHANGELOG.md` as published: `https://unpkg.com/<name>@<to>/CHANGELOG.md`.
-2. The repository's GitHub releases. Find the repository with `npm view <name> repository.url`, then read `https://github.com/<owner>/<repo>/releases`, or `gh release list` and `gh release view <tag>` when `gh` is available. In a monorepo, look for tags that start with the package name.
-3. The `CHANGELOG.md` in the repository at the `to` version's tag.
+1. Get the repository for the exact target version with `npm view <name>@<to> repository --json`. For a monorepo, use `repository.directory` to find the package’s own `CHANGELOG.md`. Convert GitHub SSH repository URLs to their HTTPS form. Open `https://github.com/<owner>/<repo>/blob/<tag>/<directory>/CHANGELOG.md`. Look for tags like `<name>@<to>` or `v<to>`. If the tag is missing, use the default branch and match the version headings. For packages in the Sanity plugins monorepo, use `https://raw.githubusercontent.com/sanity-io/plugins/main/plugins/<name>/CHANGELOG.md`.
+2. Check the published changelog at `https://unpkg.com/<name>@<to>/CHANGELOG.md`. Some packages publish it only in the repository.
+3. Check the repository’s GitHub releases at `https://github.com/<owner>/<repo>/releases`. In a monorepo, look for releases named for the package.
 
 Keep the breaking changes: the "Major Changes" sections changesets writes, entries marked `BREAKING CHANGE` or `!`, and anything the notes call removed, renamed or no longer supported. If you can't find notes for some versions in the range, say which, and treat the package as needing a person (step 3).
 
