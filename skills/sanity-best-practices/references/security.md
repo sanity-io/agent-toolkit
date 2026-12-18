@@ -52,7 +52,7 @@ Never store API keys, tokens, passwords, webhook secrets, OAuth client secrets o
 Instead:
 
 - Server code: env vars in the hosting platform.
-- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> <value>`.
+- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> "$KEY"`, with the value taken from the user's environment (or have the user run it) so the secret never appears in your context.
 - CI: the CI provider's secret store.
 
 If a schema needs to *refer* to an integration, store non-secret identifiers (account ID, region, public key) and look up the secret on the server. If you find secrets already stored in documents, tell the user, recommend rotating them at the provider, and move them out. Don't just delete the field.

@@ -171,7 +171,7 @@ npx sanity@latest blueprints <command>
 | `promote` | Convert a Stack from project to organization scope. One-way (`--force` to skip confirmation) |
 | `destroy` | Destroy the Stack and its resources (`--force` to skip confirmation). Local files remain |
 | `doctor` | Diagnose local/remote configuration issues (`--fix` to resolve interactively) |
-| `mint-deploy-token` | Mint a long-lived robot token for CI deploys (`--print` for shell pipelines) |
+| `mint-deploy-token` | Mint a long-lived robot token for CI deploys. `--print` emits the raw token: pipe it into a secret store, never to the terminal |
 
 Running `npx sanity@latest blueprints --help` will show the latest available commands.  
 Use `npx sanity@latest blueprints <command> --help` to see options and examples for a specific command.
@@ -244,22 +244,22 @@ Retrying without changing anything only makes sense for transient execution fail
 Recommended workflow: `plan` on pull requests, `deploy` on merge to main. Official GitHub Actions: https://github.com/sanity-io/blueprints-actions
 
 ```bash
-# one-time, by a human with access:
-npx sanity@latest blueprints mint-deploy-token --label "ci-deploy" --print
+# one-time, with the user's go-ahead: the token goes straight into the CI secret store
+npx sanity@latest blueprints mint-deploy-token --label "ci-deploy" --print | gh secret set SANITY_DEPLOY_TOKEN
 ```
 
-The minted robot token has exactly the role needed to plan, deploy, and destroy (`blueprints-deployer` for project scope, `blueprints-deployer-robot` for organization scope) and is revocable under Robots in Sanity Manage. Store it as a CI secret, then in the pipeline:
+The minted robot token has exactly the role needed to plan, deploy, and destroy (`blueprints-deployer` for project scope, `blueprints-deployer-robot` for organization scope) and is revocable under Robots in Sanity Manage. In the pipeline, read it from the CI secret:
 
 ```bash
-export SANITY_AUTH_TOKEN=<the minted token>
+export SANITY_AUTH_TOKEN="$SANITY_DEPLOY_TOKEN"   # injected from the CI secret store
 export SANITY_ORGANIZATION_ID=<orgId>        # or SANITY_PROJECT_ID
 export SANITY_BLUEPRINT_STACK_ID=<stackId>
 npx sanity@latest blueprints deploy --json --message "CI deploy"
 ```
 
-**✅ Correct — secrets via server-side function env vars:**
+**✅ Correct — secrets via server-side function env vars, with the value read from the user's shell environment so it never passes through the agent:**
 ```bash
-npx sanity@latest functions env add my-function API_KEY sk-...
+npx sanity@latest functions env add my-function API_KEY "$API_KEY"
 ```
 
 **❌ Incorrect — secrets in the blueprint file's `env` block, which is committed to git:**
