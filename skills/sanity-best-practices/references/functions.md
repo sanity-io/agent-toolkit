@@ -640,7 +640,7 @@ export const handler = documentEventHandler(async ({ context, event }) => {
 })
 ```
 
-Set the env var: `npx sanity@latest functions env add deploy-hook DEPLOY_HOOK_URL https://...`
+Set the env var from the user's shell so the hook URL stays out of the conversation: `npx sanity@latest functions env add deploy-hook DEPLOY_HOOK_URL "$DEPLOY_HOOK_URL"`
 
 ### Set a timestamp on first publish
 
