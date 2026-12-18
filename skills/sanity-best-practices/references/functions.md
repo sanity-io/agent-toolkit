@@ -909,4 +909,4 @@ Use the [Blueprints GitHub Action](https://github.com/sanity-io/blueprints-actio
     sanity-token: ${{ secrets.SANITY_DEPLOY_TOKEN }}
 ```
 
-Mint a long-lived deploy token with `npx sanity@latest blueprints mint-deploy-token` (creates a robot token with the role required to plan, deploy, and destroy) and store it as a CI secret. Recommended workflow: `blueprints plan` on pull requests, `blueprints deploy` on merge to main. See the `blueprints` reference for CI environment variables and exit codes.
+Mint a long-lived deploy token (a robot token with the role required to plan, deploy, and destroy) and pipe it straight into the CI secret store so it never appears in your output: `npx sanity@latest blueprints mint-deploy-token --label "ci-deploy" --print | gh secret set SANITY_DEPLOY_TOKEN`. Recommended workflow: `blueprints plan` on pull requests, `blueprints deploy` on merge to main. See the `blueprints` reference for CI environment variables and exit codes.
