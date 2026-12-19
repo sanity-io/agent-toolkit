@@ -71,6 +71,7 @@ Stop before coding when any of these are unclear:
 
 ## Do Not Do This
 
+- Do not import API keys, tokens, passwords or other secrets from the source system into Sanity documents.
 - Do not create random IDs for source-backed documents.
 - Do not fetch-then-create referenced documents; use deterministic IDs and `createIfNotExists`/`createOrReplace`.
 - Do not run bulk migrations through MCP content tools when NDJSON or scripts are appropriate.

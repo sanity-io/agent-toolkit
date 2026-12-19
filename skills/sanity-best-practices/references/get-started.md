@@ -113,7 +113,8 @@ The default command writes the robot token to `sanity/.env.local` as `SANITY_AUT
 
 While the project is unclaimed:
 - Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
-- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, `npx sanity@latest mcp configure`, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- Sanity MCP tools reach the project only after it is claimed and the user signs in from their editor. If their editor does not have the Sanity MCP server yet, offer `npx sanity@latest mcp configure` now (ask first). It needs no account, so MCP is ready once they claim. Some editors only load it after a restart.
 
 With `--no-scaffold`, no env file is written and the CLI saves the token in its local recovery file instead of printing it. Do not read or print the token yourself: tell the user to run `npx sanity@latest projects unclaimed --project <projectId>` to find the recovery file path and token field, then store it where their setup needs it.
 
@@ -341,11 +342,12 @@ claude mcp add Sanity -t http https://mcp.sanity.io --scope user
 
 ### Client Bundle Warning (Vite-based frameworks)
 
-React Router, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
+React Router, TanStack Start, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
 
 For publishable values (`projectId`, `dataset`, `apiVersion`, public studio URL), use the framework's client-safe env mechanism:
 
 - React Router / Remix: `import.meta.env.VITE_*`
+- TanStack Start: `import.meta.env.VITE_*` (read secrets from `process.env` per-request inside `.handler()`, never at module scope)
 - SvelteKit: `$env/static/public`
 - Astro: `import.meta.env.PUBLIC_*`
 - Nuxt: `useRuntimeConfig().public`
@@ -363,6 +365,7 @@ The working directory is often a parent folder with the Studio and the app side 
 | Dependency | Framework | Rule File |
 |------------|-----------|-----------|
 | `next` | Next.js | `nextjs.md` |
+| `@tanstack/react-start` | TanStack Start | `tanstack.md` |
 | `@remix-run/react` or `react-router` | React Router / Remix | `remix.md` |
 | `svelte` or `@sveltejs/kit` | SvelteKit | `svelte.md` |
 | `nuxt` | Nuxt | `nuxt.md` |
@@ -527,6 +530,7 @@ Editing, and the standalone Studio architecture—follow `nextjs.md`.
 
 For non-Next.js frameworks, read the corresponding rule file and follow its integration guide:
 
+- **TanStack Start:** `tanstack.md`
 - **React Router / Remix:** `remix.md`
 - **SvelteKit:** `svelte.md`
 - **Nuxt:** `nuxt.md`
@@ -572,6 +576,7 @@ Just ask about any of these!"
 | Framework | Client-Side Prefix | Example |
 |-----------|-------------------|---------|
 | Next.js | `NEXT_PUBLIC_` | `NEXT_PUBLIC_SANITY_PROJECT_ID` |
+| TanStack Start | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | React Router / Remix | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | SvelteKit | `PUBLIC_` | `PUBLIC_SANITY_PROJECT_ID` |
 | Nuxt | `NUXT_PUBLIC_` | `NUXT_PUBLIC_SANITY_PROJECT_ID` |

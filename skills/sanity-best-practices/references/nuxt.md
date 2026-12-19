@@ -68,6 +68,8 @@ export default defineNuxtConfig({
 });
 ```
 
+**Token safety:** keep `NUXT_SANITY_API_READ_TOKEN` unprefixed. Never move it to `runtimeConfig.public` or a `NUXT_PUBLIC_*` var, and don't hardcode it in `nuxt.config.ts`. Anything public is shipped to every visitor. See the `security` rule.
+
 **Important:** Don't enable the `minimal` client if you want the full feature set (composables, components, visual editing).
 
 ## 2. Data Fetching
