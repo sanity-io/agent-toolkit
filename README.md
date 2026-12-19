@@ -274,7 +274,9 @@ Install the skill references locally to teach your editor Sanity best practices:
 
 ### MCP tools
 
-With MCP connected, your agent can query and edit content, work with releases, inspect and deploy schemas, and find Sanity guidance. Your client discovers the tools and arguments available to your connection. See the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#available-tools) for capabilities and setup.
+With MCP connected, your agent can query and edit content, work with releases, inspect and deploy schemas, and find Sanity guidance. Your client discovers the tools and arguments available to your connection. See the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) for capabilities and setup.
+
+Some tools consume Sanity AI credits. See [AI credit usage](https://www.sanity.io/docs/ai/mcp-server#k15065243e332).
 
 ### Agent skills
 

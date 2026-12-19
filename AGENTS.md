@@ -95,9 +95,9 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 
 ## MCP server
 
-Use the tool definitions your client exposes for the connected Sanity MCP server. They describe the tools available to you and the arguments they accept. Reuse definitions the client has already loaded. If a tool is missing or its argument schema appears stale, refresh discovery through the client before choosing a fallback.
+Use the tool definitions your client exposes for the connected Sanity MCP server. They describe the tools available to you and the arguments they accept. Reuse definitions the client has already loaded. If a tool is missing or its arguments appear stale, refresh the tool list if your client supports it. If the tool is still unavailable, use the workflow's documented fallback.
 
-Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#available-tools) to explore capabilities and troubleshoot.
+Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) to explore capabilities and troubleshoot.
 
 ## Boundaries
 - **Always:**

@@ -207,12 +207,7 @@ When pointing at a successor for something deprecated, do all of the above plus:
 
 The references in this skill cover known items up to a fixed date. For anything after it, and to catch items released in minor versions without a breaking-change label, read the changelog.
 
-**Via the Sanity MCP server, if connected.** Use the available documentation tools to find and read the relevant pages.
-
-```
-search_docs("Studio v6 breaking changes")
-read_docs("https://www.sanity.io/docs/studio/upgrade")
-```
+**Via the Sanity MCP server, if connected.** Use its documentation tools to search for breaking changes in the target major and read the [Studio upgrade guide](https://www.sanity.io/docs/studio/upgrade). If those tools are unavailable, open the linked guide and changelog directly.
 
 **Changelog URLs.** Entries live at `https://www.sanity.io/docs/changelog/<id>`. Appending `.md` returns the entry as markdown, which is easier to parse:
 

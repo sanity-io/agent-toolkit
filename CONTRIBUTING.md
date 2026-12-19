@@ -53,7 +53,7 @@ The repo uses npm (not pnpm).
 
 ### Writing about Sanity MCP
 
-Describe what the agent should accomplish, when to use the capability, and any workflow decisions the agent needs to make. Let the connected client supply tool definitions and argument schemas. Link to the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#available-tools) for the tool list.
+Describe what the agent should accomplish, when to use the capability, and any workflow decisions the agent needs to make. Let the connected client supply tool definitions and argument schemas. Link to the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#k4ae680bb2e88) for the tool list.
 
 Use an exact tool name when the workflow depends on identifying a specific tool, such as choosing between tools with different effects or warning about a deprecated tool. Check any name or example against the connected server before submitting a PR. Say what the agent should do if that capability is unavailable.
 

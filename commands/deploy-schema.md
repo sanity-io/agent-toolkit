@@ -33,8 +33,8 @@ npx sanity schemas deploy
    - Confirm success
 
 3. **Post-Deploy Verification**
-   - Inspect the deployed schema with MCP
-   - Confirm new types/fields are available
+   - In the same project and dataset, run `npx sanity schemas list` to find the deployed schema ID, then `npx sanity schemas list --id <schema-id> --json` to confirm the expected types and fields.
+   - If MCP is connected, inspect the schema it uses for that workspace and confirm it sees the same changes.
 
 ## When to Deploy
 
