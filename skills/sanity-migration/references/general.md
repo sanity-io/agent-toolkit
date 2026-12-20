@@ -150,7 +150,7 @@ Rules:
 - Prefer the largest available original asset. Do not import multiple resized variants of the same source image.
 - For local files, use absolute `file:///...` URIs or package the NDJSON and assets into a `.tar`, `.tar.gz`, or `.tgz`.
 - During CLI import, Sanity temporarily imports references as weak and strengthens them after all documents are present; this is why `_updatedAt` can change for documents with references.
-- Use `--replace` for idempotent reruns, `--missing` when only filling gaps, and `--allow-failing-assets` only when missing assets should be logged for later cleanup.
+- Use `--replace` for idempotent reruns only when overwriting target documents is intentional and safe; use `--missing` when only filling gaps, and `--allow-failing-assets` only when missing assets should be logged for later cleanup. For Markdown reimports, these modes are not a substitute for the full-batch published-and-draft preflight in `references/markdown.md`.
 - Disable or pause webhooks that would be triggered by high-volume imports.
 
 When using `@sanity/client` instead of CLI import:
