@@ -103,7 +103,7 @@ Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) to expl
 - **Always:**
   - Use `defineQuery` for all GROQ queries.
   - Prefer MCP tools for content operations (query, create, update, patch). For bulk migrations or when MCP is unavailable, NDJSON scripts are a valid alternative. Never use NDJSON scripts when MCP tools can accomplish the same task more simply.
-  - Deploy schema changes before using MCP content tools so they see the latest schema. If a local Studio exists, update its schema files first. If using an MCP-managed Studio, redeploy it after deploying the schema.
+  - Deploy schema changes before writing content that uses them. Update the source schema for a local Studio. For an MCP-hosted Studio, use the hosted Studio schema update tool to publish the change at the same URL.
   - Follow the "Deprecation Pattern" when removing fields (ReadOnly -> Hidden -> Deprecated).
   - Run `npm run typegen` after schema or query changes (or enable automatic generation with `typegen.enabled: true` in `sanity.cli.ts`).
 - **Ask First:**

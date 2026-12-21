@@ -51,10 +51,16 @@ Check whether Sanity MCP tools are already available before creating files.
 
 - If a local Studio exists, keep it as the source of truth. Update its schema
   files first, then deploy that schema before using MCP content tools.
-- If no local Studio exists and the user wants an MCP-managed setup, first
-  select or create the project and dataset. Ask what content they are building,
-  define the schema with the `schema.md` patterns, run `deploy_schema`, then
-  `deploy_studio`. Skip Phase 1 below and continue with Phase 2.
+- If the user wants to create an MCP-hosted Studio and has no local Studio,
+  choose a project and a dataset without a schema or Studio. Ask what content
+  the user is building, use the patterns in `schema.md`, and pass the initial
+  schema to `studio_deploy`. After deployment succeeds, keep track of the
+  primary document type and continue with Phase 2. If the tool is unavailable,
+  offer the local Studio setup below.
+- For an existing MCP-hosted Studio, use `studio_schema_update` when the user
+  asks to apply a schema change. Find the app ID with `get_project_studios` or
+  `get_schema`. Wait for the update to succeed before writing content that
+  uses the new schema. If the update tool is unavailable, tell the user.
 - Do not mix a code-managed Studio and an MCP-managed Studio without explaining
   which schema is authoritative.
 - If MCP is not configured, use the setup instructions below. The current
@@ -246,8 +252,8 @@ To seed sample content on an unclaimed project, write a JSON array to `seed.json
 *[_type == "<primaryDocumentType>"][0...5]
 ```
 
-Replace `<primaryDocumentType>` with the registered type selected in Phase 1,
-such as `post`, `product`, or `project`.
+Replace `<primaryDocumentType>` with the primary type in the project's deployed
+schema, such as `post`, `product`, or `project`.
 
 **If content exists:**
 - Show them a summary
