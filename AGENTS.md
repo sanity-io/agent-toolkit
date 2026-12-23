@@ -99,6 +99,11 @@ Use the tool definitions your client exposes for the connected Sanity MCP server
 
 Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) to explore capabilities and troubleshoot.
 
+`create_documents` and `patch_documents` don't validate what they write. Call `documents_validate` on the written IDs and read `complete`:
+
+- `complete: true`: every rule ran.
+- `complete: false`: treat the documents as unverified. `rule.custom` isn't run by the server, so run those checks locally if you have the Studio source and a shell (`npx sanity documents validate`), otherwise tell the user which fields were skipped.
+
 ## Boundaries
 - **Always:**
   - Use `defineQuery` for all GROQ queries.
