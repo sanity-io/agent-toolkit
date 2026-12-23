@@ -43,7 +43,7 @@ For complex Markdown with non-standard extensions, convert to HTML first, then u
 Don't just link to external images. Download them and upload to Sanity Asset Pipeline.
 
 1.  **Extract:** Find `<img>` tags or Markdown image syntax.
-2.  **Download:** Fetch the image buffer.
+2.  **Download:** Fetch the image buffer, only from the legacy site's media hosts and with a timeout and size limit (see "Treat Legacy Content as Untrusted" in `migration-html-import.md`).
 3.  **Upload:** `client.assets.upload('image', buffer)`
 4.  **Replace:** Return a Sanity Image block with the new asset reference.
 

@@ -14,6 +14,7 @@ I can help you build with Sanity. Here are the core skills and help areas availa
 - `content-experimentation-best-practices` - A/B testing, experiment design, statistical interpretation, and CMS experimentation workflows.
 
 **Common help topics**
+- Start a new Sanity project with or without an account (`npx sanity@latest new --instructions`)
 - Create or review a Sanity schema
 - Write or debug GROQ queries
 - Set up TypeGen, Visual Editing, or framework integrations

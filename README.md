@@ -274,25 +274,9 @@ Install the skill references locally to teach your editor Sanity best practices:
 
 ### MCP tools
 
-With MCP connected, your AI can use tools like:
-- `query_documents` — run GROQ queries directly
-- `create_documents` — create draft documents from structured content, or version documents when a release ID is provided
-- `patch_documents` — surgical edits to existing documents; published documents are edited by creating or updating drafts
-- `publish_documents` / `unpublish_documents` — manage document lifecycle
-- `deploy_schema` / `get_schema` — deploy MCP-managed schemas and inspect deployed schemas
-- `deploy_studio` — deploy a hosted Studio bound to an MCP-managed schema
-- `create_release` / `list_releases` — create and inspect Content Releases
-- `create_version` — create version documents for releases
-- `generate_image` / `transform_image` — AI image generation and editing
-- `whoami` — verify the authenticated Sanity user
-- `get_project_studios` — list Studio applications linked to a project
-- `search_docs` / `read_docs` — search and read Sanity documentation
-- `list_sanity_rules` / `get_sanity_rules` — load agent rules on demand
-- `give_feedback` — report MCP tool errors, missing capabilities, confusing output, or documentation issues
+With MCP connected, your agent can query and edit content, work with releases, inspect and deploy schemas, and find Sanity guidance. Your client discovers the tools and arguments available to your connection. See the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) for capabilities and setup.
 
-MCP-managed schemas are resolved before Studio-deployed and legacy schemas. If you deploy schema changes with `deploy_schema`, redeploy any matching MCP-managed Studio with `deploy_studio` so it picks up the latest schema. `generate_image`, `transform_image`, and `create_version` with an `instruction` consume Sanity AI credits.
-
-See the [full list of available tools](https://www.sanity.io/docs/ai/mcp-server#available-tools).
+Some tools consume Sanity AI credits. See [AI credit usage](https://www.sanity.io/docs/ai/mcp-server#k15065243e332).
 
 ### Agent skills
 
@@ -307,6 +291,7 @@ Best practices skills that agents like Claude Code, Cursor, GitHub Copilot, etc.
 | **sanity-singletons** | First-class singleton documents via `document.singletons`, Structure helpers, and migrating from userland or plugin-based singletons |
 | **sanity-form-component-suspense** | Fix custom Studio form components (inputs, fields, array items) that suspend without their own `Suspense` boundary, causing layout shift or blocking new documents |
 | **sanity-studio-listeners** | Keep custom Studio tools, inputs and views from opening a real-time listener per document, which makes Studio hang when editors have several tabs open |
+| **sanity-studio-v7-migration** | Migrate a Studio from v6 to v7: run the `studio-v7` codemod, resolve everything it leaves for a person, and report what changed |
 
 ### Getting started flow
 
@@ -331,7 +316,7 @@ Just say: "Get started with Sanity" to begin.
 
 ## Repository structure
 
-> **Note:** The reference files in `skills/sanity-best-practices/references/` are the canonical content for the Sanity MCP server's `list_sanity_rules` / `get_sanity_rules` tools. Each file must have valid `name` and `description` frontmatter — rule names are derived from filenames (e.g., `nextjs.md` → `nextjs`).
+> **Note:** The Sanity MCP server serves the files in `skills/sanity-best-practices/references/` as rules. Each file needs `name` and `description` frontmatter. The rule name comes from the filename, so `nextjs.md` becomes `nextjs`.
 
 ```text
 sanity-io/agent-toolkit/
@@ -363,7 +348,7 @@ sanity-io/agent-toolkit/
 └── skills/                        # Agent skills (agentskills.io format)
     ├── sanity-best-practices/     # Comprehensive Sanity skill
     │   ├── SKILL.md               # Skill definition and quick reference
-    │   └── references/            # Canonical content (25 guides)
+    │   └── references/            # Canonical content (27 guides)
     │       ├── get-started.md     # Onboarding guide
     │       ├── nextjs.md          # Next.js integration
     │       ├── groq.md            # GROQ patterns & performance
@@ -374,7 +359,8 @@ sanity-io/agent-toolkit/
     ├── content-experimentation-best-practices/ # Experiment design + stats references
     ├── sanity-singletons/                    # First-class singleton documents (Studio 6.17+)
     ├── sanity-form-component-suspense/       # Suspense boundaries for custom form components
-    └── sanity-studio-listeners/              # Real-time listeners in Studio customizations
+    ├── sanity-studio-listeners/              # Real-time listeners in Studio customizations
+    └── sanity-studio-v7-migration/           # Run the Studio v7 codemod and finish the migration
 ```
 
 All skills use `references/` for detailed content loaded on demand. The `sanity-best-practices` references are also the canonical source for the MCP server's Sanity rules.

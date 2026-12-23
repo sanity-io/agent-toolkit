@@ -1,6 +1,6 @@
 ---
 title: Sanity Getting Started Guide
-description: Use these rules when users ask to 'Get started with Sanity' or need help setting up a new Sanity project.
+description: Use these rules when setting up a new Sanity project with or without a Sanity account (sanity new / sanity.new or sanity init), or when users ask to 'Get started with Sanity'.
 ---
 
 # Sanity Getting Started Guide
@@ -9,7 +9,7 @@ description: Use these rules when users ask to 'Get started with Sanity' or need
 
 Getting started with Sanity follows three phases:
 1. **Studio & Schema** — Set up Sanity Studio and define your content model
-2. **Content** — Import existing content or generate placeholder content via MCP
+2. **Content** — Seed sample content via MCP (logged-in projects) or the Sanity CLI (`npx sanity@latest documents create`, unclaimed projects)
 3. **Frontend** — Integrate with your application (framework-specific)
 
 ## Communication Style
@@ -51,10 +51,16 @@ Check whether Sanity MCP tools are already available before creating files.
 
 - If a local Studio exists, keep it as the source of truth. Update its schema
   files first, then deploy that schema before using MCP content tools.
-- If no local Studio exists and the user wants an MCP-managed setup, first
-  select or create the project and dataset. Ask what content they are building,
-  define the schema with the `schema.md` patterns, run `deploy_schema`, then
-  `deploy_studio`. Skip Phase 1 below and continue with Phase 2.
+- If the user wants to create an MCP-hosted Studio and has no local Studio,
+  choose a project and a dataset without a schema or Studio. Ask what content
+  the user is building, use the patterns in `schema.md`, and pass the initial
+  schema to `studio_deploy`. After deployment succeeds, keep track of the
+  primary document type and continue with Phase 2. If the tool is unavailable,
+  offer the local Studio setup below.
+- For an existing MCP-hosted Studio, use `studio_schema_update` when the user
+  asks to apply a schema change. Find the app ID with `get_project_studios` or
+  `get_schema`. Wait for the update to succeed before writing content that
+  uses the new schema. If the update tool is unavailable, tell the user.
 - Do not mix a code-managed Studio and an MCP-managed Studio without explaining
   which schema is authoritative.
 - If MCP is not configured, use the setup instructions below. The current
@@ -102,21 +108,29 @@ Choose the setup that fits:
   needed, such as for a custom setup or a framework other than Next.js. This
   creates no Studio or frontend files.
 
-Tell the user the claim link and expiry immediately. Treat the claim link and
-robot token as secrets: never commit them or paste them into issues, PRs, or
-shared channels, and keep the token server-only. Do not run the authenticated
-initializer in Step 1 afterward.
+Tell the user the claim link and 72-hour expiry immediately. Claiming gives
+them permanent ownership in their Sanity account on a free Growth trial and
+keeps the robot token working without interrupting the build. Anyone who opens
+the claim link becomes the project owner, so keep it out of git, issues, PRs,
+and shared channels. Do not run the authenticated initializer in Step 1
+afterward.
 
-If the robot token, claim link, or other project details are not readily
-available, recover the existing project instead of creating a duplicate:
+The default command writes the robot token to `sanity/.env.local` as `SANITY_AUTH_TOKEN`. Leave it there: run `sanity` commands from `sanity/` so the CLI picks it up, and refer to it by variable name in code. Do not pass it inline, print it, or copy it into other files, and never put it in a frontend env file or a browser-exposed variable (`NEXT_PUBLIC_*`, `SANITY_STUDIO_*`).
+
+While the project is unclaimed:
+- Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
+- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- Sanity MCP tools reach the project only after it is claimed and the user signs in from their editor. If their editor does not have the Sanity MCP server yet, offer `npx sanity@latest mcp configure` now (ask first). It needs no account, so MCP is ready once they claim. Some editors only load it after a restart.
+
+With `--no-scaffold`, no env file is written and the CLI saves the token in its local recovery file instead of printing it. Do not read or print the token yourself: tell the user to run `npx sanity@latest projects unclaimed --project <projectId>` to find the recovery file path and token field, then store it where their setup needs it.
+
+If you lose the project details, recover the existing project instead of creating a duplicate:
 
 ```bash
 npx sanity@latest projects unclaimed
-npx sanity@latest projects unclaimed --project-id <projectId>
 ```
 
-The project-specific command returns full details, including the robot token.
-Keep its output private.
+This lists the project ID, dataset, claim link, and deadline for unclaimed projects created on this machine, and leaves out the token. If the token is also missing from `sanity/.env.local`, do not read it yourself: ask the user to run `npx sanity@latest projects unclaimed --project <projectId>` in their own terminal to find the recovery file path and token field, then add the token to that file.
 
 ---
 
@@ -227,13 +241,19 @@ This uploads your schema to the Content Lake so MCP tools can work with it.
 
 ### Step 1: Check for Existing Content
 
-**Use MCP `query_documents` to check:**
+**On an unclaimed project (`sanity new`):** run CLI commands from the `sanity/` folder instead of MCP:
+```bash
+npx sanity@latest documents query '*[_type == "<primaryDocumentType>"][0...5]'
+```
+To seed sample content on an unclaimed project, write a JSON array to `seed.json` and run `npx sanity@latest documents create seed.json` from `sanity/` (then `npx sanity@latest documents validate --yes`).
+
+**On an account-owned project with MCP, run this GROQ query to check:**
 ```
 *[_type == "<primaryDocumentType>"][0...5]
 ```
 
-Replace `<primaryDocumentType>` with the registered type selected in Phase 1,
-such as `post`, `product`, or `project`.
+Replace `<primaryDocumentType>` with the primary type in the project's deployed
+schema, such as `post`, `product`, or `project`.
 
 **If content exists:**
 - Show them a summary
@@ -249,7 +269,7 @@ such as `post`, `product`, or `project`.
 
 If migrating from another CMS or files:
 - See `migration.md` and the `sanity-migration` skill for guidance
-- Use MCP content tools such as `create_documents` and `patch_documents` after converting content to structured Sanity documents
+- After converting content to structured Sanity documents, use MCP to create documents or update existing ones
 
 ### Step 2b: Generate Sample Content (MCP)
 
@@ -328,11 +348,12 @@ claude mcp add Sanity -t http https://mcp.sanity.io --scope user
 
 ### Client Bundle Warning (Vite-based frameworks)
 
-React Router, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
+React Router, TanStack Start, SvelteKit, Astro, and Nuxt all run on Vite. **Any module imported by a client component will be bundled to the browser.** `process.env` doesn't exist there.
 
 For publishable values (`projectId`, `dataset`, `apiVersion`, public studio URL), use the framework's client-safe env mechanism:
 
 - React Router / Remix: `import.meta.env.VITE_*`
+- TanStack Start: `import.meta.env.VITE_*` (read secrets from `process.env` per-request inside `.handler()`, never at module scope)
 - SvelteKit: `$env/static/public`
 - Astro: `import.meta.env.PUBLIC_*`
 - Nuxt: `useRuntimeConfig().public`
@@ -350,6 +371,7 @@ The working directory is often a parent folder with the Studio and the app side 
 | Dependency | Framework | Rule File |
 |------------|-----------|-----------|
 | `next` | Next.js | `nextjs.md` |
+| `@tanstack/react-start` | TanStack Start | `tanstack.md` |
 | `@remix-run/react` or `react-router` | React Router / Remix | `remix.md` |
 | `svelte` or `@sveltejs/kit` | SvelteKit | `svelte.md` |
 | `nuxt` | Nuxt | `nuxt.md` |
@@ -514,6 +536,7 @@ Editing, and the standalone Studio architecture—follow `nextjs.md`.
 
 For non-Next.js frameworks, read the corresponding rule file and follow its integration guide:
 
+- **TanStack Start:** `tanstack.md`
 - **React Router / Remix:** `remix.md`
 - **SvelteKit:** `svelte.md`
 - **Nuxt:** `nuxt.md`
@@ -559,6 +582,7 @@ Just ask about any of these!"
 | Framework | Client-Side Prefix | Example |
 |-----------|-------------------|---------|
 | Next.js | `NEXT_PUBLIC_` | `NEXT_PUBLIC_SANITY_PROJECT_ID` |
+| TanStack Start | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | React Router / Remix | `VITE_` | `VITE_SANITY_PROJECT_ID` |
 | SvelteKit | `PUBLIC_` | `PUBLIC_SANITY_PROJECT_ID` |
 | Nuxt | `NUXT_PUBLIC_` | `NUXT_PUBLIC_SANITY_PROJECT_ID` |

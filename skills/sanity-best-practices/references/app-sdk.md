@@ -22,10 +22,10 @@ For a step-by-step first app, read https://www.sanity.io/docs/app-sdk/sdk-quicks
 
 ```bash
 # Basic quickstart (add --dashboard for the Dashboard beta, see the `dashboard` rule)
-npx sanity@latest init --template app-quickstart --organization <your-org-id> --output-path . --typescript --skip-mcp
+npm create sanity@latest -- --template app-quickstart --organization <your-org-id> --output-path . --typescript --skip-mcp
 
 # With Sanity UI components
-npx sanity@latest init --template app-sanity-ui --organization <your-org-id> --output-path . --typescript --skip-mcp
+npm create sanity@latest -- --template app-sanity-ui --organization <your-org-id> --output-path . --typescript --skip-mcp
 
 # Start development server
 npm run dev

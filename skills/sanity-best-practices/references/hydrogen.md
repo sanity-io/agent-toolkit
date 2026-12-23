@@ -36,8 +36,10 @@ SESSION_SECRET="your-random-session-secret"
 SANITY_PROJECT_ID="your-project-id"
 SANITY_DATASET="production"
 SANITY_API_VERSION="2026-02-01"
-SANITY_PREVIEW_TOKEN="your-sanity-viewer-token"  # Viewer token for previews
+SANITY_PREVIEW_TOKEN="your-sanity-viewer-token"  # Viewer token for previews: server-only
 ```
+
+The Viewer token can read drafts and export the dataset. Read it only in server code (loaders, `server.ts`) and only use it while a preview session is active. Never give it a `PUBLIC_` prefix. See the `security` rule.
 
 ## 3. Sanity Client Setup
 

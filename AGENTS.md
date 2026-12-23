@@ -5,7 +5,12 @@ This is a Sanity-powered project. Use the Knowledge Router below to find Sanity 
 ## Commands
 
 ```bash
-# MCP Setup
+# New Project Without an Account
+npx sanity@latest new --instructions        # Print the current sanity.new setup guide
+npx sanity@latest new "<name>" --yes        # Create an unclaimed project + Studio + Next.js scaffold
+npx sanity@latest projects unclaimed        # List unclaimed projects created on this machine
+
+# MCP Setup (on unclaimed projects, tools work after claiming)
 npx sanity@latest mcp configure  # Configure MCP for your AI editor
 
 # Schema & Types
@@ -32,13 +37,13 @@ npx sanity --help               # List all CLI commands
 
 ## Knowledge Router
 
-If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanity_rules` and `get_sanity_rules` to load always up-to-date rules on demand. Otherwise, use the table below to find local reference files.
+If the Sanity MCP server (`https://mcp.sanity.io`) is available, use its rules tools to find and load the relevant rules. Otherwise, use the table below to find local reference files.
 
 > For the full reference index, see `skills/sanity-best-practices/SKILL.md`.
 
 | Topic | Trigger Keywords | Reference |
 | :--- | :--- | :--- |
-| **Onboarding** | `start`, `setup`, `init`, `new project` | `skills/sanity-best-practices/references/get-started.md` |
+| **Onboarding** | `start`, `setup`, `init`, `new project`, `no account`, `sanity new`, `sanity.new` | `skills/sanity-best-practices/references/get-started.md` |
 | **Project Structure** | `structure`, `monorepo`, `embedded studio`, `file naming` | `skills/sanity-best-practices/references/project-structure.md` |
 | **Schema** | `schema`, `model`, `document`, `field`, `defineType` | `skills/sanity-best-practices/references/schema.md` |
 | **Deprecation** | `deprecate`, `remove field`, `legacy`, `migration` | `skills/sanity-best-practices/references/schema.md` |
@@ -46,6 +51,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Markdown Import** | `markdown`, `mdx`, `frontmatter`, `static content`, `README import`, `markdown files` | `skills/sanity-migration/references/markdown.md` |
 | **HTML / Portable Text Import** | `html`, `portable text import`, `block-tools`, `htmlToBlocks` | `skills/sanity-best-practices/references/migration.md` |
 | **Next.js** | `next.js`, `app router`, `server component`, `fetch` | `skills/sanity-best-practices/references/nextjs.md` |
+| **TanStack Start** | `tanstack`, `tanstack start`, `createServerFn`, `lovable` | `skills/sanity-best-practices/references/tanstack.md` |
 | **Nuxt** | `nuxt`, `vue`, `nuxt.js` | `skills/sanity-best-practices/references/nuxt.md` |
 | **Angular** | `angular`, `signals`, `resource api` | `skills/sanity-best-practices/references/angular.md` |
 | **Astro** | `astro`, `islands` | `skills/sanity-best-practices/references/astro.md` |
@@ -59,6 +65,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **Singletons** | `singleton`, `document.singletons`, `defineSingleton`, `settings document`, `sanity-plugin-singleton-management` | `skills/sanity-singletons/SKILL.md` |
 | **Form Component Suspense** | `custom input`, `components.input`, `components.field`, `components.item`, `form.components`, `Suspense`, `suspended without a <Suspense> boundary`, `React.lazy`, `layout shift` | `skills/sanity-form-component-suspense/SKILL.md` |
 | **Studio Listeners** | `listener`, `listenQuery`, `documentStore.listenQuery`, `client.listen`, `useListeningQuery`, `useValidationStatus`, `useDocumentPairPermissions`, `unstable_observeDocument`, `real-time`, `live data`, `Trying to connect`, `EventSource`, `too many tabs` | `skills/sanity-studio-listeners/SKILL.md` |
+| **Studio v7 Migration** | `studio v7`, `sanity 7`, `upgrade to v7`, `migrate to v7`, `codemod studio-v7`, `sanity-v7-migration.json` | `skills/sanity-studio-v7-migration/SKILL.md` |
 | **Localization** | `i18n`, `translation`, `localization`, `language`, `multilingual`, `localized singleton` | `skills/sanity-best-practices/references/localization.md` |
 | **SEO** | `seo`, `metadata`, `sitemap`, `og image`, `open graph`, `json-ld`, `redirect` | `skills/sanity-best-practices/references/seo.md` |
 | **Shopify/Hydrogen** | `shopify`, `hydrogen`, `e-commerce`, `storefront`, `sanity connect` | `skills/sanity-best-practices/references/hydrogen.md` |
@@ -67,6 +74,7 @@ If the Sanity MCP server (`https://mcp.sanity.io`) is available, use `list_sanit
 | **App SDK** | `app sdk`, `custom app`, `useDocuments`, `useDocument`, `DocumentHandle`, `SanityApp`, `sdk-react` | `skills/sanity-best-practices/references/app-sdk.md` |
 | **Dashboard** | `dashboard`, `defineApplication`, `init --dashboard`, `sdk-react/dashboard`, `deployment.appId`, `app visibility`, `deploy --external`, `bridge.js`, `hide in dashboard` | `skills/sanity-best-practices/references/dashboard.md` |
 | **Blueprints** | `blueprints`, `IaC`, `infrastructure`, `stack`, `defineBlueprint`, `sanity.blueprint.ts`, `blueprints deploy` | `skills/sanity-best-practices/references/blueprints.md` |
+| **Security / Tokens** | `token`, `api key`, `secret`, `env var`, `NEXT_PUBLIC`, `SANITY_STUDIO_`, `viewer token`, `public dataset`, `private dataset`, `visibility`, `leaked`, `mobile app` | `skills/sanity-best-practices/references/security.md` |
 | **Sanity Functions & Webhooks** | `functions`, `webhook`, `serverless`, `event handler`, `documentEventHandler`, `defineDocumentFunction`, `sanity.blueprint.ts` | `skills/sanity-best-practices/references/functions.md` |
 
 ### Using the Knowledge Router
@@ -85,76 +93,22 @@ Example: If asked to "create a blog post schema", read `skills/sanity-best-pract
 - Build scalable content platforms, not just websites.
 - **Detect the user's framework** from `package.json` and consult the appropriate reference file.
 
-## MCP Server (Preferred for Content Operations)
+## MCP server
 
-**Prefer** MCP tools over writing scripts for content operations:
+Use the tool definitions your client exposes for the connected Sanity MCP server. They describe the tools available to you and the arguments they accept. Reuse definitions the client has already loaded. If a tool is missing or its arguments appear stale, refresh the tool list if your client supports it. If the tool is still unavailable, use the workflow's documented fallback.
 
-**Content Operations:**
-
-| Tool | Use For |
-|------|---------|
-| `query_documents` | Run GROQ queries |
-| `get_document` | Fetch a single document by exact ID |
-| `create_documents` | Create draft documents from structured content, or version documents when a release ID is provided |
-| `patch_documents` | Apply precise modifications to document fields; published documents are edited by creating/updating a draft |
-| `publish_documents` | Publish one or more drafts |
-| `unpublish_documents` | Unpublish documents (move back to drafts) |
-| `discard_drafts` | Discard drafts while keeping published documents |
-| `documents_validate` | Validate documents against the schema |
+Use the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server) to explore capabilities and troubleshoot.
 
 `create_documents` and `patch_documents` don't validate what they write. Call `documents_validate` on the written IDs and read `complete`:
 
 - `complete: true`: every rule ran.
 - `complete: false`: treat the documents as unverified. `rule.custom` isn't run by the server, so run those checks locally if you have the Studio source and a shell (`npx sanity documents validate`), otherwise tell the user which fields were skipped.
 
-**Schema & Development:**
-
-| Tool | Use For |
-|------|---------|
-| `get_schema` | Get full schema of the current workspace (MCP-managed first, then Studio-deployed, then legacy schema) |
-| `list_workspace_schemas` | List all available workspace schema names |
-| `deploy_schema` | Deploy MCP-managed schema types to the cloud |
-| `deploy_studio` | Deploy a hosted Studio bound to an MCP-managed schema |
-| `search_docs` / `read_docs` | Search and read Sanity documentation |
-| `list_sanity_rules` / `get_sanity_rules` | Load best-practice development rules |
-| `give_feedback` | Report MCP tool errors, missing capabilities, confusing output, or documentation issues |
-
-**Media & AI:**
-
-| Tool | Use For |
-|------|---------|
-| `generate_image` | AI image generation for a document field |
-| `transform_image` | AI transformation of an existing image |
-
-**Releases:**
-
-| Tool | Use For |
-|------|---------|
-| `create_release` | Create a release for coordinated content changes |
-| `list_releases` | List active, scheduled, published, or archived releases |
-| `create_version` | Create a version document for a release |
-| `version_discard` | Discard document versions from a release |
-| `version_unpublish_document` | Mark document to be unpublished when release runs |
-
-**Project Management:**
-
-| Tool | Use For |
-|------|---------|
-| `whoami` | Verify the authenticated Sanity user |
-| `list_projects` / `list_organizations` | List projects and organizations |
-| `get_project_studios` | List Studio applications linked to a project |
-| `create_project` | Create a new Sanity project |
-| `list_datasets` / `create_dataset` / `update_dataset` | Manage datasets |
-| `add_cors_origin` | Add CORS origins for client-side requests |
-| `list_embeddings_indices` / `semantic_search` | Semantic search on embeddings |
-
-**Critical:** After schema changes, deploy with `deploy_schema` so content tools see the latest schema. If using an MCP-managed Studio, redeploy it with `deploy_studio` after schema changes.
-
 ## Boundaries
 - **Always:**
   - Use `defineQuery` for all GROQ queries.
   - Prefer MCP tools for content operations (query, create, update, patch). For bulk migrations or when MCP is unavailable, NDJSON scripts are a valid alternative. Never use NDJSON scripts when MCP tools can accomplish the same task more simply.
-  - Run `deploy_schema` after schema changes so MCP content tools use the latest schema. If a local Studio exists, update schema files first to keep them in sync with the deployed schema. If using an MCP-managed Studio, run `deploy_studio` after `deploy_schema`.
+  - Deploy schema changes before writing content that uses them. Update the source schema for a local Studio. For an MCP-hosted Studio, use the hosted Studio schema update tool to publish the change at the same URL.
   - Follow the "Deprecation Pattern" when removing fields (ReadOnly -> Hidden -> Deprecated).
   - Run `npm run typegen` after schema or query changes (or enable automatic generation with `typegen.enabled: true` in `sanity.cli.ts`).
 - **Ask First:**

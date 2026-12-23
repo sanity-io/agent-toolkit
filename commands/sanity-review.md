@@ -46,9 +46,30 @@ I'll review your Sanity code for best practices. Here's what I check:
    - Using generated types from `sanity.types.ts`
    - No manual typing of query results
 
+## Security Review
+
+Follow the `security` rule in `sanity-best-practices`. Report what you find and recommend fixes, but don't revoke tokens or change dataset visibility yourself.
+
+1. **Tokens in client code**
+   - No token read from a browser-exposed env var (`NEXT_PUBLIC_*`, `VITE_*`, `PUBLIC_*`, `NUXT_PUBLIC_*`, `EXPO_PUBLIC_*`, `SANITY_STUDIO_*`)
+   - No `token:` in a client imported by client components, Studio config, or mobile/native code
+   - No Sanity tokens in source, build output, committed `.env*` files or Git history. Use the masked search and the Gitleaks rule from the `security` rule: Gitleaks has no Sanity detector by default
+   - Preview tokens stay on the server: no `browserToken` and no bundled preview token, unless the user accepts that anyone who can turn on preview, including people with shared preview links, can extract it
+
+2. **Token scope**
+   - Public published reads use no token
+   - Viewer only where drafts are needed; Editor only where code writes; never `administrator`
+   - Tokens labelled by app and environment, with an expiry where possible
+
+3. **Datasets and content**
+   - Each dataset's visibility is a deliberate choice (`sanity datasets visibility get <name>`)
+   - No schema fields holding API keys, tokens, passwords or webhook secrets
+   - No secrets in documents. Run `@sanity-labs/dataset-secret-scanner-cli` as described in the `security` rule: masked output only, and no third-party live checks without the user's OK
+
 ## Usage
 
 Just ask me to review specific files or your whole Sanity setup:
 > "Review my post schema"
 > "Check my GROQ queries for issues"
 > "Review my Sanity frontend integration"
+> "Check my project for leaked tokens"

@@ -33,14 +33,14 @@ Read `sanity.cli.ts` before running `dev` or `deploy`:
 
 ## Create
 
-`sanity init --dashboard` scaffolds a Studio or app with `defineApplication`. The flag is beta; if `npx sanity@latest init --help` does not list it, the installed CLI predates it.
+`sanity init --dashboard` scaffolds a Studio or app with `defineApplication`. The flag is beta; if `npm create sanity@latest -- --help` does not list it, the installed CLI predates it.
 
 ```bash
 # App SDK app
-npx sanity@latest init --dashboard --template app-quickstart --organization <org-id> --output-path . --typescript
+npm create sanity@latest -- --dashboard --template app-quickstart --organization <org-id> --output-path . --typescript
 
 # Studio
-npx sanity@latest init --dashboard --project <project-id> --dataset production --template clean --typescript --output-path studio
+npm create sanity@latest -- --dashboard --project <project-id> --dataset production --template clean --typescript --output-path studio
 ```
 
 `--dashboard` is ignored for remote templates and Next.js projects.
@@ -124,7 +124,7 @@ npm run deploy -- --yes --json
 - A Studio also needs `api.projectId`. `studioHost` and `--url` do not apply; the address comes from `slug`.
 - Agent terminals may disable prompts (`TERM=dumb`). Use these flags rather than changing terminal settings.
 
-For every `sanity deploy` flag, read https://www.sanity.io/docs/cli-reference/deploy.md. For classic App SDK deploys and the organization token CI needs, read https://www.sanity.io/docs/app-sdk/sdk-deployment.md.
+For every `sanity deploy` flag, read https://www.sanity.io/docs/cli-reference/deploy.md. For CI deploys of an App SDK app (Dashboard beta or classic), mint an organization robot token with `--grant sdk-apps` (`npx sanity@latest tokens create "<label>" --organization <orgId> --grant sdk-apps --yes --json`) and pass it as `SANITY_AUTH_TOKEN`; details: https://www.sanity.io/docs/app-sdk/sdk-deployment.md.
 
 Deployed apps are served at `https://<organizationId>.sanity.run/applications/<appId>` and Studios at `https://<organizationId>.sanity.run/studios/<appId>`.
 

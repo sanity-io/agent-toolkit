@@ -17,6 +17,7 @@ Use this contents list to jump to the schema design decision you are making.
 - Document creation and IDs
 - Safe schema updates
 - Validation patterns
+- No secrets in documents
 
 ## 1. Core Philosophy: Data > Presentation
 Model **what things are**, not **what they look like**.
@@ -425,3 +426,17 @@ defineField({
   })
 })
 ```
+
+## 9. No Secrets in Documents
+
+Never add fields that hold API keys, tokens, passwords, webhook secrets or private keys, even on a settings singleton or an integration config document. Any Viewer token can read every document, including drafts and dot-prefixed IDs. Published documents in a public dataset can be read by anyone, and every export and backup carries the value.
+
+```typescript
+// ❌ Secret stored in content
+defineField({ name: 'mailchimpApiKey', type: 'string' })
+
+// ✅ Store only non-secret identifiers; the secret lives in server env vars
+defineField({ name: 'mailchimpListId', type: 'string' })
+```
+
+Keep the secret in the hosting platform's env vars, in Sanity Functions env (`npx sanity@latest functions env add`), or in the CI secret store. See the `security` rule.

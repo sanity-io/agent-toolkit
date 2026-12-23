@@ -183,4 +183,6 @@ Validate before declaring the migration ready:
 - Use `defineQuery` for GROQ queries when the project uses TypeGen.
 - Run schema extraction and TypeGen after schema/query changes when TypeScript types are part of the project.
 - Deploy or apply schema changes before using MCP/content tools against the target dataset.
+- Don't carry credentials into Sanity. Drop source fields that hold API keys, tokens, passwords, webhook secrets, user password hashes or plugin config secrets, and list what you dropped in the migration report. Read source-system credentials from env vars in the migration scripts, never from committed files.
+- Import into a private dataset unless the user confirms that every migrated published document is meant to be public.
 - Keep migration metadata small and useful: source system, source ID, source type, legacy URL, migrated timestamp, and quality flags.

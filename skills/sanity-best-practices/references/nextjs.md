@@ -40,6 +40,7 @@ Why standalone instead of embedding the Studio in the Next.js app:
 - **Content model independence:** A separate Studio keeps the content model from becoming website-centric and makes collaboration easier.
 
 **Setup:**
+- If no Sanity project exists and there is no Sanity login, run `npx sanity@latest new --instructions` (see `get-started.md`) instead of asking the user to log in first. It scaffolds `sanity/` and `web/` side by side with `http://localhost:3333` and `http://localhost:3000` pre-authorized.
 - Run both apps side by side in separate terminals: `next dev` (localhost:3000) and `sanity dev` (localhost:3333).
 - Add your Next.js app URL to **CORS Origins**: `npx sanity cors add http://localhost:3000 --credentials` (repeat for your production URL), or via [Sanity Manage](https://www.sanity.io/manage).
 - See `project-structure.md` rule for detailed structure.
@@ -62,9 +63,13 @@ export const { sanityFetch, SanityLive } = defineLive({
     apiVersion: '2026-02-01'
   }),
   serverToken: process.env.SANITY_API_READ_TOKEN,
-  browserToken: process.env.SANITY_API_READ_TOKEN,
+  browserToken: false, // keep the token on the server: see below
 })
 ```
+
+**Keep `browserToken: false` by default.** A `browserToken` goes to every browser with Draft Mode on. `defineEnableDraftMode` also turns Draft Mode on for shared preview links, and people who open those need no Studio login. A `browserToken` would hand each of them a reusable token with its full read access: drafts, every dataset in the project, and exports. With `browserToken: false`, server components still render drafts through `serverToken` and published content stays live. For live draft updates, relay change events through your own route, as in [Relay live draft updates through your server](https://www.sanity.io/docs/developer-guides/relay-live-draft-updates.md) (next-sanity v13+).
+
+Set `browserToken` only after telling the user about this trade-off, and only when everyone who can turn on Draft Mode may hold the token: shared previews are off for the dataset, and the token is a dedicated read token used for nothing else, so it can be rotated on its own. Either way, keep `SANITY_API_READ_TOKEN` unprefixed (never `NEXT_PUBLIC_*`), and keep `/api/draft-mode/enable` behind `defineEnableDraftMode`, which validates the Presentation secret. See the `security` rule.
 
 ### Rendering (`src/app/layout.tsx`)
 
