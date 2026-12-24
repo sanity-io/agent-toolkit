@@ -97,6 +97,8 @@ If images should remain inline inside Portable Text, ensure the Portable Text sc
 
 ## Document IDs and Import
 
+Treat the import commands below as **first-import examples only**. Run them only against a newly created, empty, isolated private scratch dataset with no other writers. `--replace` and `createOrReplace` overwrite existing documents; do not use these examples against production, shared, or editor-facing datasets, or rerun the original mixed file against an existing dataset.
+
 Use stable IDs:
 
 - File path slug: `post-my-folder-my-file`.
@@ -115,7 +117,15 @@ Then import with:
 npx sanity datasets import import.ndjson <dataset> --replace
 ```
 
-Use client `createOrReplace` for smaller imports or incremental syncs.
+For a smaller first import, a client may use `createOrReplace` against the same kind of empty scratch dataset. Do not use it for an incremental sync or repeat import.
+
+## Safe Repeat Imports
+
+Do not use an overwrite-based repeat import to update documents that may have been edited in Sanity. Preserve the original source-to-Sanity ID mapping. Before any repeat write, preflight the **entire** batch using uncached reads (`useCdn: false`) for every mapped published ID and its draft counterpart (`drafts.<id>`).
+
+Stop the whole batch for human review if any published document or draft exists, any content differs from the expected source, visibility is uncertain, or another writer could make changes during the import. Do not write the unaffected portion of a mixed batch. A fresh read is not a lock and cannot prevent concurrent edits.
+
+After review, create a separate import file containing only IDs confirmed absent in both published and draft forms, and submit only that file. Never submit the original mixed file as a repeat import. This prevents an existing published document from being overwritten and a published copy from being created beside a draft.
 
 ## Keep Markdown Native
 
@@ -131,5 +141,7 @@ If keeping Markdown native, use a Markdown field/plugin and document the tradeof
 - Confirm all image references resolve to remote URLs, absolute local file URLs, or uploaded Sanity asset IDs.
 - Confirm frontmatter dates parse to valid ISO datetime strings.
 - Confirm tags/authors/categories resolve according to the target model.
-- Confirm rerunning the transform produces the same IDs.
+- Confirm the transform preserves the original source-to-Sanity ID mapping; stable IDs alone do not make a repeat import safe.
 - Confirm MDX JSX is mapped to Sanity objects, stripped, or logged for manual cleanup.
+- Regression-check a mixed batch with a changed published document, a draft-only ID, and a conflict on the last row: preflight must stop before any writes.
+- Regression-check a clean batch: only IDs confirmed absent in both forms are submitted, with no duplicate or published-beside-draft documents.
