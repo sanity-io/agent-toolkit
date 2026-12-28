@@ -54,19 +54,19 @@ Never store API keys, tokens, passwords, webhook secrets, OAuth client secrets o
 Instead:
 
 - Server code: env vars in the hosting platform.
-- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> <value>`.
+- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> "$KEY"`, with the value taken from the user's environment (or have the user run it) so the secret never appears in your context.
 - CI: the CI provider's secret store.
 
 If a schema needs to *refer* to an integration, store non-secret identifiers (account ID, region, public key) and look up the secret on the server. If you find secrets already stored in documents, tell the user, recommend rotating them at the provider, and move them out. Don't just delete the field.
 
 ## 5. Minting tokens
 
-When you mint a token (see "API & Robot Tokens" in `SKILL.md` for the commands):
+When you create a token with the [local CLI](https://www.sanity.io/docs/cli-reference/tokens.md) or Sanity Manage:
 
 - **Label it so a human can trace it later:** what uses it, which environment, where it's stored. For example `web-prod preview (Vercel env)` or `ci studio-deploy (GitHub Actions)`, not `token`, `Sanity studio` or `test`.
-- **Give it an expiry** with `--expires-at` unless it's a long-lived CI or production secret the user has confirmed. Tokens never expire by default.
+- **Give it an expiry** unless the user has confirmed it's a long-lived CI or production secret. With the CLI, pass `--expires-at`. Tokens never expire by default.
 - **Name the read role explicitly.** Pass `--role=viewer-published`, or `--role=viewer` if the token needs drafts. Without `--role`, `tokens create --yes` falls back to `viewer`, which reads drafts. In Manage, select **Viewer**, then **Published documents only**. Tell the user which one you picked.
-- **Write it straight to the secret store.** Never echo it, log it, commit it or put it in an issue or PR.
+- **Write it straight to the secret store.** For local CLI automation, pipe only the `token` field from `--json` output. The [App SDK CI example](dashboard.md#deploy) shows how to do this with GitHub Actions. Never echo it, log it, commit it or put it in an issue or PR.
 
 ## 6. Auditing an existing project
 
