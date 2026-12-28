@@ -66,7 +66,7 @@ When you create a token with the [local CLI](https://www.sanity.io/docs/cli-refe
 - **Label it so a human can trace it later:** what uses it, which environment, where it's stored. For example `web-prod preview (Vercel env)` or `ci studio-deploy (GitHub Actions)`, not `token`, `Sanity studio` or `test`.
 - **Give it an expiry** unless the user has confirmed it's a long-lived CI or production secret. With the CLI, pass `--expires-at`. Tokens never expire by default.
 - **Name the read role explicitly.** Pass `--role=viewer-published`, or `--role=viewer` if the token needs drafts. Without `--role`, `tokens create --yes` falls back to `viewer`, which reads drafts. In Manage, select **Viewer**, then **Published documents only**. Tell the user which one you picked.
-- **Store it in the target secret store.** Never echo it, log it, commit it or put it in an issue or PR.
+- **Write it straight to the secret store.** For local CLI automation, pipe only the `token` field from `--json` output. The [App SDK CI example](dashboard.md#deploy) shows how to do this with GitHub Actions. Never echo it, log it, commit it or put it in an issue or PR.
 
 ## 6. Auditing an existing project
 

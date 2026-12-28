@@ -74,9 +74,9 @@ Run one of these only when the user asked for that operation, or agreed when you
 ## API & Robot Tokens
 
 - Don't mint a token to read published content from a public dataset: query it without one. For a frontend that needs private or draft content, the token goes in server-only code (see `references/security.md`).
-- In MCP workflows, direct users to [Sanity Manage](https://www.sanity.io/manage) to create project or organization tokens and give them the label, role, and expiry to use. The `create_project` tool returns a link to the new project's API settings. For local workflows, use the [CLI token reference](https://www.sanity.io/docs/cli-reference/tokens.md).
-- Choose the narrowest role needed. Use `viewer-published` to read published content from a private dataset. In Manage, select **Viewer**, then **Published documents only**. Use `viewer` for drafts or dot-prefixed documents. It can also export datasets. Always pass `--role` when creating a project token with the CLI because unattended runs default to `viewer`.
-- Set an expiry unless the user confirms the token is a long-lived CI or production secret. Use `--expires-at <date>` in the CLI. Tokens never expire by default.
+- In MCP workflows, direct users to [Sanity Manage](https://www.sanity.io/manage) to create project or organization tokens and store them in the target secret store. Give them the label, role, and expiry to use. The `create_project` tool returns a link to the new project's API settings. For local workflows, see the [token setup guidance](references/security.md#5-minting-tokens).
+- Choose the narrowest role needed. Use `viewer-published` to read published content from a private dataset. In Manage, select **Viewer**, then **Published documents only**. Use `viewer` for drafts or dot-prefixed documents. It can also export datasets.
+- Set an expiry unless the user confirms the token is a long-lived CI or production secret. Tokens never expire by default.
 - Label the token with the app, environment, and secret store so someone can trace and rotate it later. Use a separate token for each app or environment.
 
 ## Quick Reference
