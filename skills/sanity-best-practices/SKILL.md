@@ -74,14 +74,10 @@ Run one of these only when the user asked for that operation, or agreed when you
 ## API & Robot Tokens
 
 - Don't mint a token to read published content from a public dataset: query it without one. For a frontend that needs private or draft content, the token goes in server-only code (see `references/security.md`).
-- When a task needs a Sanity project or organization token (CI deploys, dataset writes, App SDK deploys) and you have a local shell with a Sanity CLI login, offer to mint a scoped robot token instead of asking the user to copy one from Manage. Confirm the label, role, and where the token will be stored, then mint it. Otherwise, ask the user to create one themselves.
-- Mint with the local CLI (`@sanity/cli` 8.19.0+; docs: https://www.sanity.io/docs/cli-reference/tokens.md) and pipe only the `token` field of the `--json` output straight into the target secret store (such as `gh secret set`), so the secret never appears in agent output, logs, or committed files:
-  - Project token: `npx sanity@latest tokens create "<label>" --project <projectId> --role=<role> --yes --json | jq -r .token | gh secret set <NAME>` (e.g. `viewer-published`, `viewer`, `editor`, `deploy-studio`; never `administrator`). Use `viewer-published` to read published content from a private dataset. `viewer` also reads drafts and dot-prefixed documents and can export datasets: use it only where drafts are needed, such as preview. Always pass `--role`, because unattended runs fall back to `viewer`, and tell the user what you chose.
-  - Organization token: `npx sanity@latest tokens create "<label>" --organization <orgId> --grant <permission> --yes --json | jq -r .token | gh secret set <NAME>` (e.g. `--grant sdk-apps`, `--grant blueprints`, `--grant project:<projectId>=editor`).
-  - Add `--expires-at <date>` unless the user confirms the token is a long-lived CI or production secret. Tokens never expire by default.
-  - Use a label that says what uses the token, which environment, and where it's stored (e.g. `web-prod preview (Vercel env)`), so someone can trace and rotate it later. Mint one token per app or environment, not one shared token.
-- Don't mint tokens through Sanity MCP (`run_sanity_cli`) or `sanity api`: neither can pipe to a secret store, so the token would come back in your tool output. Without a local shell, give the user the label, role and expiry to use and ask them to create the token in Manage or run the `tokens create` command in their own terminal, then store it themselves. Don't ask them to paste it into the conversation.
-- Always grant the narrowest role required, and never echo, print or commit a token.
+- In MCP workflows, direct users to [Sanity Manage](https://www.sanity.io/manage) to create project or organization tokens and give them the label, role, and expiry to use. The `create_project` tool returns a link to the new project's API settings. For local workflows, use the [CLI token reference](https://www.sanity.io/docs/cli-reference/tokens.md).
+- Choose the narrowest role needed. Use `viewer-published` to read published content from a private dataset. In Manage, select **Viewer**, then **Published documents only**. Use `viewer` for drafts or dot-prefixed documents. It can also export datasets. Always pass `--role` when creating a project token with the CLI because unattended runs default to `viewer`.
+- Set an expiry unless the user confirms the token is a long-lived CI or production secret. Use `--expires-at <date>` in the CLI. Tokens never expire by default.
+- Label the token with the app, environment, and secret store so someone can trace and rotate it later. Use a separate token for each app or environment.
 
 ## Quick Reference
 
