@@ -58,7 +58,7 @@ Follow the `security` rule in `sanity-best-practices`. Report what you find and 
 
 2. **Token scope**
    - Public published reads use no token
-   - Viewer only where drafts are needed; Editor only where code writes; never `administrator`
+   - `viewer-published` for published content in private datasets; `viewer` only where drafts are needed; Editor only where code writes; never `administrator`
    - Tokens labelled by app and environment, with an expiry where possible
 
 3. **Datasets and content**
