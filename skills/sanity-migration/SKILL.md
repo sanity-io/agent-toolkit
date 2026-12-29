@@ -35,7 +35,7 @@ For implementation or planning tasks, produce these artifacts or explain why the
 ## Defaults
 
 - Use stable document IDs derived from source IDs, slugs, paths, or hashes.
-- Use `createOrReplace`, `createIfNotExists`, or `sanity datasets import --replace` so reruns converge.
+- Use `createIfNotExists` when the intended behavior is create-only. Use `createOrReplace` or `sanity datasets import --replace` only when overwriting target documents is intentional and safe. Idempotence does not protect edits made in Sanity after an import. For Markdown reimports, follow `references/markdown.md` instead of applying general overwrite-based rerun advice.
 - Snapshot extracted source data to disk before transforming it.
 - Import or create referenced documents before documents that reference them.
 - Convert rich text to Portable Text instead of storing raw HTML or Markdown strings.
@@ -73,6 +73,7 @@ Stop before coding when any of these are unclear:
 
 - Do not import API keys, tokens, passwords or other secrets from the source system into Sanity documents.
 - Do not create random IDs for source-backed documents.
+- Do not treat deterministic IDs or an idempotent import as permission to overwrite newer editorial changes. For Markdown, do not rerun the original mixed file; follow `references/markdown.md` before writing.
 - Do not fetch-then-create referenced documents; use deterministic IDs and `createIfNotExists`/`createOrReplace`.
 - Do not run bulk migrations through MCP content tools when NDJSON or scripts are appropriate.
 - Do not flatten locale fallback values into translations unless requested.

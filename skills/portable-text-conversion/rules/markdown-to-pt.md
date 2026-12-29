@@ -160,6 +160,8 @@ See the `portable-text-serialization` skill's `rules/markdown.md` for details on
 
 ## Migration Example
 
+This is a **first-import example only** for a new, empty, isolated private scratch dataset with no other writers. Do not point it at production or a dataset editors can change, or rerun it against an existing dataset: `createOrReplace` overwrites existing documents. For repeat Markdown imports, follow the full-batch published-and-draft preflight in `sanity-migration/references/markdown.md`.
+
 ```ts
 import {markdownToPortableText} from '@portabletext/markdown'
 import {createClient} from '@sanity/client'
@@ -167,7 +169,7 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 
-const client = createClient({projectId: 'xxx', dataset: 'production', token: '...'})
+const client = createClient({projectId: 'xxx', dataset: 'markdown-import-scratch', token: '...'})
 
 // Import a directory of Markdown files
 const mdFiles = fs.readdirSync('./content').filter(f => f.endsWith('.md'))
