@@ -110,7 +110,7 @@ test("rejects mismatched builds, invalid targets and stale commits before signin
     await assert.rejects(publishBundle(bundle, { ...env, ...overrides }, send));
   }
   assert.equal(requests, 0);
-  await publishBundle(bundle, env, send);
+  await assert.rejects(publishBundle(bundle, env, send), /Main has moved/);
   assert.equal(requests, 1);
 });
 

@@ -30,8 +30,7 @@ export async function publishBundle(bundle, env, send = fetch) {
   });
   if (!head.ok) throw new Error(`Main branch check failed with HTTP ${head.status}`);
   if ((await head.text()).trim() !== bundle.commit) {
-    console.log("Skipping publication because main has moved");
-    return;
+    throw new Error("Main has moved. Check that the latest commit published successfully.");
   }
 
   const payload = JSON.stringify({ bucket, run, ...bundle });

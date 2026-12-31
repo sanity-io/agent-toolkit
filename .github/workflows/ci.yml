@@ -8,11 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  # Let an in-flight publish finish before the next main build checks the branch.
-  cancel-in-progress: false
-  group: skills-ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
-
 jobs:
   validate:
     outputs:
@@ -51,6 +46,9 @@ jobs:
 
   publish:
     needs: validate
+    concurrency:
+      group: skills-publish
+      queue: max
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SKILLS_PUBLISH_ENABLED == 'true'
     environment: skills-publish
     runs-on: ubuntu-latest
