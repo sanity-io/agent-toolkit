@@ -34,7 +34,7 @@ For implementation or planning tasks, produce these artifacts or explain why the
 
 ## Defaults
 
-- Use stable document IDs derived from source IDs, slugs, paths, or hashes.
+- Use stable document IDs for reruns. Reuse IDs for existing Sanity documents and use dot-free IDs for published content. Follow the ID and reference rules in `references/general.md`.
 - Use `createOrReplace`, `createIfNotExists`, or `sanity datasets import --replace` so reruns converge.
 - Snapshot extracted source data to disk before transforming it.
 - Import or create referenced documents before documents that reference them.

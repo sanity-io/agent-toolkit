@@ -1,6 +1,6 @@
 ---
 title: Sanity Token and Dataset Security
-description: Rules for keeping Sanity API tokens and secrets out of public code and datasets. Covers where tokens may live, what a Viewer token can actually read, public vs private datasets, keeping secrets out of documents, minting tokens with labels and expiry, and auditing an existing project for leaked tokens.
+description: Rules for keeping Sanity API tokens and secrets out of public code and datasets. Covers where tokens may live, what Viewer and published-only tokens can read, public vs private datasets, keeping secrets out of documents, minting tokens with labels and expiry, and auditing an existing project for leaked tokens.
 ---
 
 # Sanity Token and Dataset Security
@@ -31,8 +31,10 @@ If the user asks you to put a token in client code to "just get it working", exp
 
 ## 2. What a token can read
 
-- **Viewer is not "safe".** A Viewer (read) token can read every document in every dataset in the project: drafts, versions, and documents with dot-prefixed IDs that anonymous requests can't see. It can also export a whole dataset in one request. "Read-only" limits writes, not exposure.
-- **Grant the narrowest role.** Use no token for public published reads. Use a published-only read role, where the project has one, when you need private published content. Use Viewer only when you really need drafts (preview). Use Editor only for code that writes. `deploy-studio` is only for CI that deploys a Studio. Never use `administrator` for an app.
+- **Viewer is not "safe".** A `viewer` token can read every document in every dataset in the project: drafts, versions, and documents with dot-prefixed IDs that anonymous requests can't see. It can also export a whole dataset in one request. "Read-only" limits writes, not exposure.
+- **`viewer-published` reads only published documents.** It covers every dataset in the project, private ones included, but not drafts, release versions, or documents with a dot in their ID, even published ones like `settings.site`. If a query is missing documents with this role, check their IDs for dots before you switch to `viewer`.
+- **A `viewer-published` token is still a secret.** If it leaks, anyone can read the published content in your private datasets. Through the History API they can also read earlier published revisions, including those of deleted documents, for as long as your plan keeps history. The rules in section 1 apply to it too.
+- **Grant the narrowest role.** Use no token for public published reads. Use `viewer-published` for published content in a private dataset. Use `viewer` only when you need drafts or release versions (preview, Visual Editing) or documents with a dot in their ID. Use `editor` only for code that writes. `deploy-studio` is only for CI that deploys a Studio. Never use `administrator` for an app.
 - **One token per deployment, not one per project.** Give each app, environment and CI job its own token, so revoking one leaked token doesn't take down everything else.
 
 ## 3. Public and private datasets
@@ -52,19 +54,19 @@ Never store API keys, tokens, passwords, webhook secrets, OAuth client secrets o
 Instead:
 
 - Server code: env vars in the hosting platform.
-- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> <value>`.
+- Sanity Functions: `npx sanity@latest functions env add <function> <KEY> "$KEY"`, with the value taken from the user's environment (or have the user run it) so the secret never appears in your context.
 - CI: the CI provider's secret store.
 
 If a schema needs to *refer* to an integration, store non-secret identifiers (account ID, region, public key) and look up the secret on the server. If you find secrets already stored in documents, tell the user, recommend rotating them at the provider, and move them out. Don't just delete the field.
 
 ## 5. Minting tokens
 
-When you mint a token (see "API & Robot Tokens" in `SKILL.md` for the commands):
+When you create a token with the [local CLI](https://www.sanity.io/docs/cli-reference/tokens.md) or Sanity Manage:
 
 - **Label it so a human can trace it later:** what uses it, which environment, where it's stored. For example `web-prod preview (Vercel env)` or `ci studio-deploy (GitHub Actions)`, not `token`, `Sanity studio` or `test`.
-- **Give it an expiry** with `--expires-at` unless it's a long-lived CI or production secret the user has confirmed. Tokens never expire by default.
-- **Choose drafts access explicitly.** If the CLI or Manage offers a choice about whether a read token can see drafts and other dot-prefixed documents, make that choice on purpose (normally "no" for anything outside preview). Don't leave it to a default, and tell the user what you picked.
-- **Write it straight to the secret store.** Never echo it, log it, commit it or put it in an issue or PR.
+- **Give it an expiry** unless the user has confirmed it's a long-lived CI or production secret. With the CLI, pass `--expires-at`. Tokens never expire by default.
+- **Name the read role explicitly.** Pass `--role=viewer-published`, or `--role=viewer` if the token needs drafts. Without `--role`, `tokens create --yes` falls back to `viewer`, which reads drafts. In Manage, select **Viewer**, then **Published documents only**. Tell the user which one you picked.
+- **Write it straight to the secret store.** For local CLI automation, pipe only the `token` field from `--json` output. The [App SDK CI example](dashboard.md#deploy) shows how to do this with GitHub Actions. Never echo it, log it, commit it or put it in an issue or PR.
 
 ## 6. Auditing an existing project
 
@@ -107,6 +109,6 @@ When asked to review a Sanity project for security, or before you hand over a pr
    - Exit code `1` means it found something, not that it failed. `2` is an error.
    - Only the current version of each document is scanned. A secret that was ever in a document stays in its history, so it must be rotated, not just deleted.
    - Never write a dataset export into the project, and never print or `cat` documents. Report only the scanner's masked output.
-4. **Tokens:** list them with `npx sanity@latest tokens list` (or in Manage → API → Tokens) and flag Editor or higher where Viewer would do, missing expiry, labels nobody can trace, and tokens unused for a long time.
+4. **Tokens:** list them with `npx sanity@latest tokens list` (or in Manage → API → Tokens) and flag Editor or higher where a read role would do, `viewer` where `viewer-published` would do, missing expiry, labels nobody can trace, and tokens unused for a long time.
 
 Report findings to the user, never full secret values: not in the conversation, a commit, an issue or a PR. Don't revoke tokens yourself: a revoked token that a live site depends on causes an outage. Recommend the order: create the replacement, deploy it, then revoke the old token.

@@ -49,7 +49,13 @@ The repo uses npm (not pnpm).
 2. Install dependencies with `npm ci`
 3. Make your changes in `skills/<skill-name>/`
 4. Run `npm run validate:all` to check Agent Skills, Agent Plugins, and client plugin validity
-5. Submit a PR
+5. Submit a PR. This repo is public: don't name internal repositories or link to internal URLs such as private repos or Slack in commit messages, PR titles or PR bodies. Linear ticket IDs are fine.
+
+### Writing about Sanity MCP
+
+Describe what the agent should accomplish, when to use the capability, and any workflow decisions the agent needs to make. Let the connected client supply tool definitions and argument schemas. Link to the [Sanity MCP reference](https://www.sanity.io/docs/ai/mcp-server#k4ae680bb2e88) for the tool list.
+
+Use an exact tool name when the workflow depends on identifying a specific tool, such as choosing between tools with different effects or warning about a deprecated tool. Check any name or example against the connected server before submitting a PR. Say what the agent should do if that capability is unavailable.
 
 ### Adding to an existing skill
 

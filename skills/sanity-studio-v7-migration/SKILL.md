@@ -21,8 +21,8 @@ With `--json`, stdout carries one JSON document and nothing else, and progress g
 
 | `status` | Exit code | Meaning |
 | --- | --- | --- |
-| `completed` | 0 | It ran. `prepare` and `finalize` hold what it found and did. |
-| `needs-input` | 2 | It stopped before changing anything. `error` says what's missing: answers it needs (`prepare` has the questions), or packages to update first (`prepare.majorUpgrades`). |
+| `completed` | 0 | It ran. A dry run can complete with open decisions. Read `prepare.scheduledPublishing.questions` and `prepare.majorUpgrades.packages` before starting the real run. |
+| `needs-input` | 2 | The real run stopped before changing anything. `error` explains which decisions or package upgrades are still open. |
 | `failed` | 1 | The transform or the package install failed. `error` says which. A failed install doesn't undo the code changes. A failed transform, usually a file it couldn't parse, leaves the other files migrated and skips the install and the report: its stderr names the file. |
 
 If Studio v7 isn't released yet, the codemod installs its `next-major` prerelease instead, with every package released with `sanity` at the same build: the installed `sanity` version then contains `next-major`. Say so in the first sentence of the report. The ranges it saves (`^7.0.0-next-major.…`) accept the stable release, so once v7 is out the user only needs to update those packages.
@@ -51,7 +51,7 @@ Do all of this before changing anything, and stop with an explanation if a check
 
 ### 2. Dry run: decide scheduled publishing
 
-v7 moves legacy scheduled publishing into the `@sanity/scheduled-publishing` plugin, and the codemod decides per workspace whether to add it. Run it in the Studio's directory with `--dry --json`, and read `prepare.scheduledPublishing`:
+v7 moves legacy scheduled publishing into the `@sanity/scheduled-publishing` plugin, and the codemod decides per workspace whether to add it. Run it in the Studio's directory with `--dry --json`, and read `prepare.scheduledPublishing`. If deployment uses different environment files, also run the preview with `SANITY_ACTIVE_ENV=production`. If the previews differ, show the user both sets of workspace rows and base the scheduled-publishing answer on the production preview.
 
 - **`workspaces`:** one row per workspace, with `name`, `projectId`, `dataset`, `install` (`true`, `false`, or `null` when undecided) and `reason`:
   - `explicit`: the config switches it on.
@@ -64,7 +64,7 @@ v7 moves legacy scheduled publishing into the `@sanity/scheduled-publishing` plu
 - **`configError`:** the codemod couldn't load `sanity.config.*`, often because it reads environment variables. Ask the user which workspaces use scheduled publishing: all, none, or their names.
 - **`suggestedOption`:** the value that applies every decision the codemod made, such as `scheduled-publishing=main,blog`, or `scheduled-publishing=none`.
 
-Show the user the workspaces in one message, as a table of name, project, dataset, decision and reason, and ask each question in `questions`. They can change any row. Then build the answer: start from `suggestedOption`, add the names they said yes to and remove the ones they said no to, and use `none` if no names are left. Workspace names are the ones in the table.
+Show the user the workspace names, projects, datasets, decisions and reasons, and ask each question in `questions`. They can change any row. Start from `suggestedOption` in the preview you chose for the migration. Add the workspace names they said yes to and remove the ones they said no to. Use `none` if no names are left.
 
 ### 2b. Dry run: packages that cross a major version
 
@@ -76,9 +76,9 @@ The dry run's `finalize` also previews the report (`findings` and `summary`, the
 
 ### 3. Run the codemod
 
-Run it for real with `--json --option scheduled-publishing=<answer>`, plus `--option major-upgrades=<names>` if step 2b gave you names. The option is applied as given, without new lookups, so pass it even when you only confirmed the suggestion.
+Run it for real with `--json --option scheduled-publishing=<answer>`, plus `--option major-upgrades=<names>` if step 2b gave you names. If you used the production preview to decide, set `SANITY_ACTIVE_ENV=production` for this run too. The scheduled-publishing option is applied as given, without new lookups, so pass it even when you only confirmed the suggestion.
 
-The codemod changes the code, then upgrades packages: `sanity` and the packages released with it to v7, the other Sanity packages and plugins to their latest versions, and React and styled-components to the ranges v7 needs. It keeps `@sanity/ui` and `@sanity/icons` at the versions the project already uses, so don't upgrade them either (see `references/findings.md`). **An install failure doesn't undo the code changes**: the status is `failed`, with the install error, and the report is still written to `sanity-v7-migration.json`. Note the error and carry on: you resolve it in step 5.
+The codemod changes the code, then upgrades packages: `sanity` and the packages released with it to v7, the other Sanity packages and plugins to their latest versions, and React and styled-components to the ranges v7 needs. It keeps the project’s direct `@sanity/ui` and `@sanity/icons` versions. See `references/findings.md` if the report recommends aligning them with Studio. **An install failure doesn't undo the code changes**: the status is `failed`, with the install error. Read stderr for package-manager output and look for the report in `finalize` or `sanity-v7-migration.json`. Note the error and carry on: you resolve it in step 5.
 
 **A transform failure stops it before the install and the report.** The files it could transform are already migrated. Read stderr for the file it couldn't parse. Code that builds today parses, so it's usually a file the build never reads, such as a fixture or a script with syntax for another tool: ask the user whether to fix it or to leave that kind of file out with `--extensions`. Then run the codemod again: it changes nothing it already changed.
 

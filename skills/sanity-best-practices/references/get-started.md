@@ -51,10 +51,16 @@ Check whether Sanity MCP tools are already available before creating files.
 
 - If a local Studio exists, keep it as the source of truth. Update its schema
   files first, then deploy that schema before using MCP content tools.
-- If no local Studio exists and the user wants an MCP-managed setup, first
-  select or create the project and dataset. Ask what content they are building,
-  define the schema with the `schema.md` patterns, run `deploy_schema`, then
-  `deploy_studio`. Skip Phase 1 below and continue with Phase 2.
+- If the user wants to create an MCP-hosted Studio and has no local Studio,
+  choose a project and a dataset without a schema or Studio. Ask what content
+  the user is building, use the patterns in `schema.md`, and pass the initial
+  schema to `studio_deploy`. After deployment succeeds, keep track of the
+  primary document type and continue with Phase 2. If the tool is unavailable,
+  offer the local Studio setup below.
+- For an existing MCP-hosted Studio, use `studio_schema_update` when the user
+  asks to apply a schema change. Find the app ID with `get_project_studios` or
+  `get_schema`. Wait for the update to succeed before writing content that
+  uses the new schema. If the update tool is unavailable, tell the user.
 - Do not mix a code-managed Studio and an MCP-managed Studio without explaining
   which schema is authoritative.
 - If MCP is not configured, use the setup instructions below. The current
@@ -113,7 +119,8 @@ The default command writes the robot token to `sanity/.env.local` as `SANITY_AUT
 
 While the project is unclaimed:
 - Seed and query content from the `sanity/` folder using the CLI (`npx sanity@latest documents create seed.json` and `npx sanity@latest documents query`) rather than Sanity MCP.
-- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, `npx sanity@latest mcp configure`, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- `npx sanity@latest schemas deploy` works; `npx sanity@latest deploy`, asset uploads, and adding non-localhost CORS origins require claiming first (localhost ports `3333` and `3000` are pre-authorized).
+- Sanity MCP tools reach the project only after it is claimed and the user signs in from their editor. If their editor does not have the Sanity MCP server yet, offer `npx sanity@latest mcp configure` now (ask first). It needs no account, so MCP is ready once they claim. Some editors only load it after a restart.
 
 With `--no-scaffold`, no env file is written and the CLI saves the token in its local recovery file instead of printing it. Do not read or print the token yourself: tell the user to run `npx sanity@latest projects unclaimed --project <projectId>` to find the recovery file path and token field, then store it where their setup needs it.
 
@@ -240,13 +247,13 @@ npx sanity@latest documents query '*[_type == "<primaryDocumentType>"][0...5]'
 ```
 To seed sample content on an unclaimed project, write a JSON array to `seed.json` and run `npx sanity@latest documents create seed.json` from `sanity/` (then `npx sanity@latest documents validate --yes`).
 
-**On an account-owned project with MCP, use `query_documents` to check:**
+**On an account-owned project with MCP, run this GROQ query to check:**
 ```
 *[_type == "<primaryDocumentType>"][0...5]
 ```
 
-Replace `<primaryDocumentType>` with the registered type selected in Phase 1,
-such as `post`, `product`, or `project`.
+Replace `<primaryDocumentType>` with the primary type in the project's deployed
+schema, such as `post`, `product`, or `project`.
 
 **If content exists:**
 - Show them a summary
@@ -262,7 +269,7 @@ such as `post`, `product`, or `project`.
 
 If migrating from another CMS or files:
 - See `migration.md` and the `sanity-migration` skill for guidance
-- Use MCP content tools such as `create_documents` and `patch_documents` after converting content to structured Sanity documents
+- After converting content to structured Sanity documents, use MCP to create documents or update existing ones
 
 ### Step 2b: Generate Sample Content (MCP)
 
