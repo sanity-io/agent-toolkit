@@ -1,0 +1,6 @@
+/skills/ @sanity-io/adx
+/scripts/ @sanity-io/adx
+/package.json @sanity-io/adx
+/package-lock.json @sanity-io/adx
+/.github/workflows/ @sanity-io/adx
+/.github/CODEOWNERS @sanity-io/adx
