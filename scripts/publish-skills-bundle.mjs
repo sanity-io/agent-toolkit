@@ -12,6 +12,8 @@ export async function publishBundle(bundle, env, send = fetch) {
     !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) ||
     !keyVersion.test(key) ||
     !token ||
+    !env.GITHUB_TOKEN ||
+    !env.GITHUB_REPOSITORY ||
     !Number.isSafeInteger(run) ||
     run < 1
   ) {
@@ -21,8 +23,8 @@ export async function publishBundle(bundle, env, send = fetch) {
     throw new Error("Checkout does not match the validated bundle");
   }
 
-  const head = await send("https://api.github.com/repos/sanity-io/agent-toolkit/commits/main", {
-    headers: { Accept: "application/vnd.github.sha" },
+  const head = await send(`https://api.github.com/repos/${env.GITHUB_REPOSITORY}/commits/main`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.sha" },
     redirect: "error",
     signal: AbortSignal.timeout(10000),
   });

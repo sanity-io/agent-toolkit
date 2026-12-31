@@ -34,7 +34,6 @@ export function validateBundle(bundle) {
   for (const { path } of files) {
     if (!skills.has(path.split("/")[0])) throw new Error(`Missing SKILL.md for ${path}`);
   }
-  if (files.length > 4096) throw new Error("Skills bundle exceeds 4096 files");
   if (!rules) throw new Error("Missing sanity-best-practices references");
 
   if (Buffer.byteLength(JSON.stringify(bundle)) > 3 * 1024 * 1024) {

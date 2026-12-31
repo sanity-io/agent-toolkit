@@ -10,6 +10,7 @@ export function buildFromCheckout() {
   const git = (...args) => execFileSync("git", args, { env, encoding: "utf8" });
   const commit = git("rev-parse", "HEAD").trim();
   const paths = git("ls-tree", "-r", "-z", "HEAD:skills").split("\0").filter(Boolean);
+  if (paths.length > 4096) throw new Error("Skills bundle exceeds 4096 files");
   const files = paths.map((entry) => {
     const path = entry.slice(entry.indexOf("\t") + 1);
     if (!entry.startsWith("100")) throw new Error(`Unsupported file: ${path}`);

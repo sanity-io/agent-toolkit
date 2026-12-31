@@ -80,5 +80,6 @@ jobs:
           SKILLS_BUCKET: ${{ vars.SKILLS_BUCKET }}
           SKILLS_SIGNING_KEY: ${{ vars.SKILLS_SIGNING_KEY }}
           SKILLS_DIGEST: ${{ needs.validate.outputs.digest }}
+          GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_TOKEN: ${{ steps.auth.outputs.auth_token }}
         run: node scripts/publish-skills-bundle.mjs

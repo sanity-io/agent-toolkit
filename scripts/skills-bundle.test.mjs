@@ -61,6 +61,8 @@ const env = {
   GOOGLE_TOKEN: "test",
   GITHUB_RUN_NUMBER: "42",
   GITHUB_SHA: "current",
+  GITHUB_TOKEN: "read-only",
+  GITHUB_REPOSITORY: "example/skills",
 };
 
 test("signs the validated release and uploads exactly that payload", async () => {
@@ -73,7 +75,8 @@ test("signs the validated release and uploads exactly that payload", async () =>
   });
   assert.equal(requests.length, 3);
   const [head, sign, upload] = requests;
-  assert.equal(head.options.headers.Authorization, undefined);
+  assert.equal(head.options.headers.Authorization, "Bearer read-only");
+  assert.equal(head.url, "https://api.github.com/repos/example/skills/commits/main");
   assert.equal(
     sign.url,
     `https://cloudkms.googleapis.com/v1/${env.SKILLS_SIGNING_KEY}:asymmetricSign`,
