@@ -135,6 +135,8 @@ defineDataset({
 
 A deletion-policy violation is a pre-deploy validation failure, not a partial deploy: fix the file (or consciously change the policy) and re-run `plan`.
 
+If a deploy or Stack removal would delete or replace a dataset, show the user the project, dataset, and planned change. Help them verify a backup or export, then have them perform the operation.
+
 ## Stacks, Environments, and Scope
 
 One blueprint file deploys to many Stacks. The `--stack <name-or-id>` flag (on `deploy`, `plan`, `info`, `logs`) selects the target; without it, the Stack recorded in `.sanity/blueprint.config.json` is used.

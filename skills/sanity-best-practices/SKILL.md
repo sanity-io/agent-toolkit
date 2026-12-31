@@ -54,8 +54,11 @@ Run one of these only when the user asked for that operation, or agreed when you
 | Minting tokens (`tokens create`, `blueprints mint-deploy-token`) | Creates a credential with the granted role, valid until it expires or is revoked | `tokens list` | `tokens delete`, or revoke it in Manage |
 | `cors add` / `cors delete` | Changes which browser origins can call the project API. `--credentials` lets that origin send the signed-in user's session | `cors list` | Add or delete the origin again |
 | `mcp configure` | Writes Sanity MCP server entries into the user's AI editor config files, outside the project | None | Remove the entries from those files |
-| `datasets delete` | Deletes the dataset and all its documents and assets. The command requires `--force`, so the CLI won't ask first | `datasets list` | None. Export first with `datasets export` if the content might be needed |
 | Other `delete` / `undeploy` commands (documents, tokens, CORS origins, GraphQL APIs, hosted Studios) | Removes the resource; anything that depends on it (a frontend using a token, a link to a Studio) stops working | The matching `list` command | Recreate it. A recreated token has a new secret |
+
+### Dataset deletion
+
+The user confirms and performs dataset deletion in [Sanity Manage](https://www.sanity.io/manage), under **Datasets** in the target project. Use `datasets list` to identify the project and dataset with the user. Explain that deletion removes its documents and assets, and help the user verify a [backup or export](https://www.sanity.io/docs/content-lake/backups) before they proceed. If a Blueprint operation would delete or replace a dataset, share the plan and hand the operation back to the user.
 
 ## Video
 
