@@ -49,7 +49,7 @@ Operational defaults from the toolkit:
 - Dry-run by default; real writes require `MIGRATION_DRY_RUN=false`.
 - Per-tenant folders hold credentials, component paths, content roots, tag roots, component exceptions, generated caches, and reports.
 - Run a doctor step before migration to catch missing env/config drift.
-- Use content-derived identity: JCR path -> `_id`, JCR UUID -> `_key`, DAM path -> asset manifest key.
+- Derive a stable, dot-free `_id` from the JCR path or UUID. Use the JCR UUID for array `_key` values and the DAM path for asset manifest keys.
 - Treat unknown component shapes as findings in reports, not immediate fatal errors, unless config or schema validation is broken.
 
 ## Mapping to Sanity
@@ -72,7 +72,6 @@ Use `sling:resourceType` as the main discriminator for component-to-object mappi
 - Convert RTE HTML to Portable Text with source-specific preprocessing for empty paragraphs, `&nbsp;` spacer rows, inline styles, spans, tables, and double-encoded entities.
 - Normalize paths and slugs. AEM URLs often include `/content/<site>/<locale>/...` prefixes and `.html` extensions.
 - Deduplicate DAM assets by full DAM path, asset UUID, or source URL before upload.
-- Use deterministic IDs based on AEM paths or UUIDs.
 - Create translations and parent/child references after all target documents exist.
 
 ## Load Order
