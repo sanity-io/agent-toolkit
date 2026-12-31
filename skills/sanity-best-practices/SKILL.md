@@ -1,6 +1,6 @@
 ---
 name: sanity-best-practices
-description: Set up, build, or review Sanity projects. Use for sanity new or sanity init, schemas (defineType, defineField), GROQ (defineQuery), TypeGen, Studio and edit links, Visual Editing and preview, Portable Text, images, localization, content imports, token security, Sanity Functions, webhooks, Blueprints, the App SDK, Dashboard apps, and frontend integrations such as Next.js, TanStack Start, Nuxt, Astro, Remix, SvelteKit, Angular, and Hydrogen.
+description: Set up, build, or review Sanity projects. Use for sanity new or sanity init, schemas (defineType, defineField), GROQ (defineQuery), TypeGen, Studio and edit links, Visual Editing and preview, Portable Text, images, localization, content imports, token security, Sanity Functions, webhooks, Blueprints, the App SDK, Dashboard apps, sanity deploy, and frontend integrations such as Next.js, TanStack Start, Nuxt, Astro, Remix, SvelteKit, Angular, and Hydrogen.
 ---
 
 # Sanity Best Practices
@@ -53,6 +53,7 @@ Start with the matching guide under `references/` and load others as needed. For
 - `project-structure` - Standalone Studio and monorepo patterns
 - `app-sdk` - Custom applications with Sanity App SDK
 - `dashboard` - Studios and apps in the Sanity Dashboard: defineApplication, local dev, deploys, classic Studio registration, Dashboard hooks
+- `deploy` - `sanity deploy` for Studios, App SDK apps, and Dashboard apps: deployment.appId, first deploys, avoiding duplicate deployments
 - `blueprints` - Infrastructure as Code: blueprint files, stacks, plan/deploy workflow, error recovery, CI deploys
 - `functions` - Automating content workflows with Sanity Functions and webhooks
 
