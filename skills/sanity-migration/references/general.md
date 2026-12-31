@@ -92,13 +92,17 @@ Always snapshot raw extraction results before transformation. This makes the slo
 
 ## Transformation Patterns
 
-Make transforms deterministic:
+### Document IDs and References
 
-- Derive `_id` from source IDs, paths, slugs, locale IDs, or stable content hashes.
+- Use the same `_id` for each source record across reruns. Reuse existing Sanity IDs when updating documents. For new documents, derive IDs from durable source keys, including source, type, or locale where needed for uniqueness. If a path or slug can change, persist the mapping so a rename keeps the same ID.
+- Use dot-free published IDs such as `post-123`. Dots in `_id` make the document inaccessible to anonymous readers, even in a public dataset. Use letters, digits, underscores, or hyphens, with at most 128 characters and no leading hyphen. Keep personal data and secrets out of IDs. See [Sanity's ID rules](https://www.sanity.io/docs/content-lake/ids).
+- Build a source-to-Sanity ID map before transforming references. Check for collisions and use the mapped target ID for every `_ref`.
+
+### Other Transform Rules
+
 - Use stable `_key` values for generated arrays when rerun stability matters.
 - Leave empty fields unset. Avoid `null`, empty objects, raw parser artifacts, and `"[object Object]"`.
 - Keep raw source body fields temporarily only when they help verify rich text fidelity; hide or remove them after sign-off.
-- Create lookup maps for every referenced type before transforming documents that reference them.
 - Track quality issues per source record: missing required data, unresolved references, failed asset lookup, rich text conversion warnings, unsupported blocks, duplicate slugs.
 
 Rich text is usually the long pole. Pick the converter by source format:
@@ -169,6 +173,7 @@ Validate before declaring the migration ready:
 - Spot-check representative documents from each type, including old, new, long, short, media-heavy, and locale variants.
 - Confirm Portable Text fields are arrays of blocks, not raw HTML strings.
 - Confirm all references have non-empty `_ref` values and the targets exist.
+- For a public dataset, query representative published documents and resolve their public references without a token. Include localized variants when applicable.
 - Confirm images/files are Sanity assets or Media Library assets, with alt text and captions where available.
 - Run `npx sanity@latest documents validate` when the destination schema is available.
 - Crawl the legacy site and the new frontend to verify route coverage, redirects, canonical URLs, metadata, and broken links.

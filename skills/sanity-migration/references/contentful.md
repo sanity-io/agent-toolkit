@@ -84,9 +84,9 @@ Contentful state needs explicit mapping:
 When the Contentful export contains more than one locale, use document-level localization unless the project explicitly uses a field-level model:
 
 - Determine the base locale from the export, not from assumptions.
-- Use the source `sys.id` for the base document ID.
-- Use `<sys.id>__i18n_<locale>` for translation document IDs.
-- Use `translation.<sys.id>` for translation metadata.
+- Derive a stable, dot-free base document ID from the source `sys.id`.
+- Use `<baseId>__i18n_<locale>` for translation document IDs.
+- Use `translation-<baseId>` for translation metadata.
 - Create translation documents only when that locale has actual field values.
 - Omit missing localized fields instead of copying fallback values into translation documents.
 - Apply the draft/published/changed logic to every locale variant.

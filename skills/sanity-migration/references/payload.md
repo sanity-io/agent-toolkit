@@ -95,7 +95,7 @@ Use Payload config files to distinguish actual content architecture from inciden
 ## Transformation Notes
 
 - Use collection slug and source document ID for deterministic Sanity IDs, such as `post-<payloadId>` or `<collectionSlug>-<payloadId>`.
-- For localized document-level migrations, prefer IDs such as `payload.<collection>.<id>.<locale>` or the project's existing translation ID convention.
+- For localized document-level migrations, use dot-free published IDs such as `payload-<collection>-<id>-<locale>`. Reuse any existing translation IDs when updating documents.
 - Build maps for relationships and uploads before transforming documents that reference them.
 - Export one locale at a time or export all locales and normalize into the chosen Sanity localization model.
 - For globals, assign fixed IDs such as `global-header`, `settings`, or the existing project convention.
