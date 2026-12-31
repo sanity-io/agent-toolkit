@@ -15,8 +15,12 @@ Start with the matching guide under `references/` and load others as needed. For
 ## Operational Commands
 
 - For review-only requests, inspect and report findings without making changes.
-- Run Studio or app deploys, Stack changes, token creation, CORS changes, deletions, undeploys, and editor setup with `mcp configure` only with the user's authorization. Show the command and target before running it. Use a read-only preview when available, such as `sanity deploy --dry-run` or `blueprints plan`.
-- Schema deploys can proceed during implementation. Before deleting a dataset, explain that deletion removes its documents and assets, and export it first if the content might be needed.
+- Run Studio or app deploys, Stack changes, token creation, CORS changes, deletions, undeploys, and editor setup with `mcp configure` only with the user's authorization. Show the command and target before running it. Use a read-only preview when available, such as `sanity deploy --dry-run` or `blueprints plan`. Follow the dataset deletion rules below when a change would delete a dataset.
+- Schema deploys can proceed during implementation.
+
+### Dataset deletion
+
+The user confirms and performs dataset deletion in [Sanity Manage](https://www.sanity.io/manage), under **Datasets** in the target project. Confirm the project ID with the user, then use `datasets list --project <project-id>` to verify the dataset name. Explain that deletion removes its documents and assets, and help the user verify a [backup or export](https://www.sanity.io/docs/content-lake/backups) before they proceed. If a Blueprint operation would delete or replace a dataset, share the plan and hand the operation back to the user.
 
 ## Video
 
