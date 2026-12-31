@@ -59,7 +59,7 @@ Snapshot raw entity exports before transforming. Drupal field tables and revisio
 
 ## Transformation Notes
 
-- Use deterministic IDs from entity type, bundle, entity ID, and language, such as `node.article.123.en`.
+- Use deterministic, dot-free IDs from entity type, bundle, entity ID, and language, such as `node-article-123-en`.
 - Import taxonomy terms, media, users/authors, and reusable referenced entities before nodes.
 - Preserve `path.alias` or alias tables as legacy URLs for redirects.
 - Convert rich text after applying or accounting for Drupal text filters. Filtered HTML may contain tokens, media embeds, or text-format-specific markup.

@@ -63,7 +63,7 @@ Each Strapi schema file contains `info`, `attributes`, and `options`. Use these 
 - Strapi v5 `documentId` is the best stable source key. Use it for deterministic Sanity IDs and locale grouping.
 - Strapi i18n variants usually map well to document-level localization with `language` fields and translation metadata.
 
-For localized Strapi v5 content, a useful deterministic ID pattern is `<type>.<documentId>.<locale>`.
+For localized Strapi v5 content, use dot-free IDs such as `<type>-<documentId>-<locale>`.
 
 Field mapping defaults:
 

@@ -172,7 +172,7 @@ references rather than `_sanityAsset` directives:
 
 ```typescript
 // migrations/import-wordpress-posts/index.ts
-import {defineMigration, create} from 'sanity/migrate'
+import {defineMigration, createIfNotExists} from 'sanity/migrate'
 import {htmlToBlocks} from '@portabletext/block-tools'
 
 export default defineMigration({
@@ -186,7 +186,8 @@ export default defineMigration({
         parseHtml: html => new JSDOM(html).window.document,
       })
       
-      yield create({
+      yield createIfNotExists({
+        _id: `wordpress-post-${post.id}`,
         _type: 'post',
         title: post.title,
         slug: {_type: 'slug', current: post.slug},
@@ -198,7 +199,7 @@ export default defineMigration({
 })
 ```
 
-Let Sanity generate document IDs for ordinary imported content. Add schema fields for legacy identifiers or slugs, then use GROQ lookups against those fields when you need to rerun an import, patch existing documents, or create references between imported records. Set `_id` directly only for singleton documents.
+This example uses a stable ID for each WordPress post so a rerun skips documents already imported. If the destination already contains these posts under different IDs, match them by `legacyId` and reuse their IDs. See the [import ID rules](migration.md#document-identity-during-import).
 
 Run with: `sanity migrations run import-wordpress-posts --no-dry-run`
 
