@@ -74,3 +74,11 @@ If you think a new skill is needed, open an issue first or if you're at Sanity, 
 - [GitHub Issues](https://github.com/sanity-io/agent-toolkit/issues) for bugs and proposals
 - [Sanity Community (Discord)](https://www.sanity.io/community/join) for discussion
 - Sanity employees: **#rd-ai-growth** on Slack
+
+## Publishing skills
+
+After validation on `main`, CI replaces the public `skills-bundle` document in Content Lake. To roll back a change, revert it on `main`. When a skill needs a new MCP tool, wait until the tool is available before merging.
+
+Run `node scripts/publish-skills-bundle.mjs` to validate the files committed at HEAD without publishing. Run `node --test scripts/skills-bundle.test.mjs` to compare them with the working tree.
+
+Maintainers enable publication by setting the GitHub Actions secrets `SANITY_PROJECT_ID`, `SANITY_DATASET` and `SANITY_WRITE_TOKEN`. Use a public dataset and restrict write access to trusted publishers. The document includes every tracked file under `skills/`, including supporting files, with paths relative to that directory and bytes encoded as base64.

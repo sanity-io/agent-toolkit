@@ -5,16 +5,27 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  # Let an in-flight publish finish before the next main build checks the branch.
+  cancel-in-progress: false
+  group: skills-ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -28,3 +39,17 @@ jobs:
 
       - name: Validate Cursor plugin
         run: npm run validate:cursor-plugin
+
+      - name: Test skills bundle
+        run: node --test scripts/skills-bundle.test.mjs
+
+      - name: Validate skills bundle
+        run: node scripts/publish-skills-bundle.mjs
+
+      - name: Publish skills to Content Lake
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+        run: node scripts/publish-skills-bundle.mjs --publish
