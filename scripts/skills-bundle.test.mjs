@@ -3,7 +3,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { publishBundle } from "./publish-skills-bundle.mjs";
-import { buildBundle, buildFromCheckout } from "./skills-bundle.mjs";
+import { validateBundle } from "./skills-bundle.mjs";
+import { buildFromCheckout, digest } from "./skills-checkout.mjs";
+
+function buildBundle(commit, entries) {
+  const files = entries.map(([path, bytes]) => ({ path, base64: bytes.toString("base64") }));
+  return validateBundle({ version: 1, commit, files });
+}
 
 const manifest = [
   "sanity-best-practices/SKILL.md",
@@ -17,8 +23,12 @@ const rule = [
 test("ships every tracked skill file with its original bytes", () => {
   const bundle = buildFromCheckout();
   const paths = execFileSync("git", ["ls-files", "-z", "skills"], { encoding: "utf8" })
-    .split("\0").filter(Boolean);
-  assert.deepEqual(bundle.files.map(({ path }) => `skills/${path}`), paths);
+    .split("\0")
+    .filter(Boolean);
+  assert.deepEqual(
+    bundle.files.map(({ path }) => `skills/${path}`),
+    paths,
+  );
   for (const { path, base64 } of bundle.files) {
     assert.deepEqual(Buffer.from(base64, "base64"), readFileSync(`skills/${path}`));
   }
@@ -42,24 +52,77 @@ test("rejects missing or invalid manifests and rules", () => {
   assert.throws(() => buildBundle("test", [manifest, [rule[0], invalid]]), /description/);
 });
 
-test("publishes one complete document only for the current commit", async () => {
-  const bundle = buildBundle("current", [manifest, rule]);
-  const env = { SANITY_PROJECT_ID: "example", SANITY_DATASET: "public", SANITY_WRITE_TOKEN: "test" };
+const bundle = buildBundle("current", [manifest, rule]);
+const env = {
+  SKILLS_BUCKET: "skills-test",
+  SKILLS_SIGNING_KEY:
+    "projects/test/locations/global/keyRings/test/cryptoKeys/skills/cryptoKeyVersions/1",
+  SKILLS_DIGEST: digest(JSON.stringify(bundle)),
+  GOOGLE_TOKEN: "test",
+  GITHUB_RUN_NUMBER: "42",
+  GITHUB_SHA: "current",
+};
+
+test("signs the validated release and uploads exactly that payload", async () => {
   const requests = [];
-  const send = async (url, options) => {
+  await publishBundle(bundle, env, async (url, options) => {
     requests.push({ url, options });
+    if (requests.length === 1) return new Response("current");
+    if (requests.length === 2) return Response.json({ signature: "signed" });
     return new Response();
-  };
-  await publishBundle(bundle, env, () => "newer", send);
-  assert.equal(requests.length, 0);
-  await publishBundle(bundle, env, () => "current", send);
-  assert.equal(requests.length, 1);
-  const { url, options } = requests[0];
-  assert.equal(new URL(url).hostname, "example.api.sanity.io");
-  assert.equal(options.method, "POST");
-  assert.deepEqual(JSON.parse(options.body), { mutations: [{ createOrReplace: bundle }] });
-  await assert.rejects(
-    publishBundle(bundle, env, () => "current", async () => new Response(null, { status: 403 })),
-    /HTTP 403/,
+  });
+  assert.equal(requests.length, 3);
+  const [head, sign, upload] = requests;
+  assert.equal(head.options.headers.Authorization, undefined);
+  assert.equal(
+    sign.url,
+    `https://cloudkms.googleapis.com/v1/${env.SKILLS_SIGNING_KEY}:asymmetricSign`,
   );
+  assert.equal(upload.url, "https://storage.googleapis.com/skills-test/skills.json");
+  assert.equal(upload.options.method, "PUT");
+  for (const { options } of [sign, upload]) {
+    assert.equal(options.redirect, "error");
+    assert.equal(options.headers.Authorization, "Bearer test");
+  }
+  const { payload, signature } = JSON.parse(upload.options.body);
+  assert.equal(signature, "signed");
+  assert.deepEqual(JSON.parse(sign.options.body), { digest: { sha256: digest(payload) } });
+  assert.deepEqual(JSON.parse(payload), { bucket: env.SKILLS_BUCKET, run: 42, ...bundle });
+});
+
+test("rejects mismatched builds, invalid targets and stale commits before signing", async () => {
+  let requests = 0;
+  const send = async () => {
+    requests++;
+    return new Response("newer");
+  };
+  for (const overrides of [
+    { SKILLS_DIGEST: "changed" },
+    { GITHUB_SHA: "wrong" },
+    { SKILLS_BUCKET: "../other" },
+    { SKILLS_SIGNING_KEY: "https://example.org" },
+    { GITHUB_RUN_NUMBER: "" },
+    { GOOGLE_TOKEN: "" },
+  ]) {
+    await assert.rejects(publishBundle(bundle, { ...env, ...overrides }, send));
+  }
+  assert.equal(requests, 0);
+  await publishBundle(bundle, env, send);
+  assert.equal(requests, 1);
+});
+
+test("stops on a failed branch check, signing request or upload", async () => {
+  for (const failAt of [1, 2, 3]) {
+    let requests = 0;
+    await assert.rejects(
+      publishBundle(bundle, env, async () => {
+        requests++;
+        if (requests === failAt) return new Response(null, { status: 403 });
+        if (requests === 1) return new Response("current");
+        return Response.json({ signature: "signed" });
+      }),
+      /HTTP 403/,
+    );
+    assert.equal(requests, failAt);
+  }
 });

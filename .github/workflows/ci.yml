@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   validate:
+    outputs:
+      digest: ${{ steps.bundle.outputs.digest }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -44,12 +46,39 @@ jobs:
         run: node --test scripts/skills-bundle.test.mjs
 
       - name: Validate skills bundle
-        run: node scripts/publish-skills-bundle.mjs
+        id: bundle
+        run: node scripts/skills-bundle.mjs
 
-      - name: Publish skills to Content Lake
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  publish:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SKILLS_PUBLISH_ENABLED == 'true'
+    environment: skills-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.SKILLS_IDENTITY_PROVIDER }}
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Sign and publish skills
         env:
-          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
-          SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
-          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
-        run: node scripts/publish-skills-bundle.mjs --publish
+          SKILLS_BUCKET: ${{ vars.SKILLS_BUCKET }}
+          SKILLS_SIGNING_KEY: ${{ vars.SKILLS_SIGNING_KEY }}
+          SKILLS_DIGEST: ${{ needs.validate.outputs.digest }}
+          GOOGLE_TOKEN: ${{ steps.auth.outputs.auth_token }}
+        run: node scripts/publish-skills-bundle.mjs

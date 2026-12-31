@@ -1,13 +1,16 @@
-import { execFileSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { buildFromCheckout, digest } from "./skills-checkout.mjs";
 import { parseFrontmatter, validateMetadata } from "skills-ref";
 
 const rulePath = /^sanity-best-practices\/references\/[^./][^/]*\.md$/;
 
-export function buildBundle(commit, entries) {
-  const files = [];
+export function validateBundle(bundle) {
+  const { files } = bundle;
   const skills = new Set();
   let rules = 0;
-  for (const [path, bytes] of entries) {
+  for (const { path, base64 } of files) {
+    const bytes = Buffer.from(base64, "base64");
     const [skill, ...parts] = path.split("/");
     if (!parts.length) throw new Error(`Expected a skill directory under skills/, found ${path}`);
     if (parts.length > 1 && parts.at(-1) === "SKILL.md") {
@@ -27,7 +30,6 @@ export function buildBundle(commit, entries) {
       }
       rules++;
     }
-    files.push({ _key: String(files.length), path, base64: bytes.toString("base64") });
   }
   for (const { path } of files) {
     if (!skills.has(path.split("/")[0])) throw new Error(`Missing SKILL.md for ${path}`);
@@ -35,24 +37,16 @@ export function buildBundle(commit, entries) {
   if (files.length > 4096) throw new Error("Skills bundle exceeds 4096 files");
   if (!rules) throw new Error("Missing sanity-best-practices references");
 
-  const bundle = { _id: "skills-bundle", _type: "skillsBundle", version: 1, commit, files };
   if (Buffer.byteLength(JSON.stringify(bundle)) > 3 * 1024 * 1024) {
     throw new Error("Skills bundle exceeds 3 MiB");
   }
   return bundle;
 }
 
-export function buildFromCheckout() {
-  const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
-  const commit = git("rev-parse", "HEAD").trim();
-  const paths = git("ls-tree", "-r", "-z", "HEAD:skills").split("\0").filter(Boolean);
-  const entries = paths.map((entry) => {
-    const path = entry.slice(entry.indexOf("\t") + 1);
-    if (!entry.startsWith("100")) throw new Error(`Unsupported file: ${path}`);
-    const bytes = execFileSync("git", ["cat-file", "blob", `${commit}:skills/${path}`], {
-      maxBuffer: 3 * 1024 * 1024,
-    });
-    return [path, bytes];
-  });
-  return buildBundle(commit, entries);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const bundle = validateBundle(buildFromCheckout());
+  console.log(`Validated ${bundle.files.length} skill files at ${bundle.commit}`);
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `digest=${digest(JSON.stringify(bundle))}\n`);
+  }
 }
