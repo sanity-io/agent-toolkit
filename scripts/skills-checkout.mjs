@@ -8,7 +8,8 @@ export function digest(text) {
 export function buildFromCheckout() {
   const env = { PATH: process.env.PATH };
   const git = (...args) => execFileSync("git", args, { env, encoding: "utf8" });
-  const commit = git("rev-parse", "HEAD").trim();
+  const history = git("rev-list", "--first-parent", "--max-count=256", "HEAD").trim().split("\n");
+  const commit = history[0];
   const paths = git("ls-tree", "-r", "-z", "HEAD:skills").split("\0").filter(Boolean);
   if (paths.length > 4096) throw new Error("Skills bundle exceeds 4096 files");
   const files = paths.map((entry) => {
@@ -20,5 +21,5 @@ export function buildFromCheckout() {
     });
     return { path, base64: bytes.toString("base64") };
   });
-  return { version: 1, commit, files };
+  return { version: 1, commit, history, files };
 }

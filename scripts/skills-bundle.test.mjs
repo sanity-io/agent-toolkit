@@ -22,6 +22,12 @@ const rule = [
 
 test("ships every tracked skill file with its original bytes", () => {
   const bundle = buildFromCheckout();
+  assert.equal(
+    bundle.history[0],
+    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  );
+  assert.equal(bundle.commit, bundle.history[0]);
+  assert.ok(bundle.history.length <= 256);
   const paths = execFileSync("git", ["ls-files", "-z", "skills"], { encoding: "utf8" })
     .split("\0")
     .filter(Boolean);
