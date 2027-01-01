@@ -150,6 +150,23 @@ Then run: `opencode mcp auth sanity`
 </details>
 
 <details>
+<summary><strong>Agent Foundation (a13n)</strong></summary>
+
+Sanity is included as a built-in remote MCP preset (OAuth) in [Agent Foundation (a13n)](https://a13n.dev/integrations/#sanity), or import this Harness UI MCP server definition:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-sanity
+name: Sanity
+transport:
+  url: https://mcp.sanity.io
+  oauth:
+    registration: dcr
+```
+</details>
+
+<details>
 <summary><strong>Other clients</strong></summary>
 
 For any MCP-compatible client, add `https://mcp.sanity.io` as the server URL.
