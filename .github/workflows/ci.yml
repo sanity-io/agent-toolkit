@@ -5,16 +5,25 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
+    outputs:
+      digest: ${{ steps.bundle.outputs.digest }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 256
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -28,3 +37,49 @@ jobs:
 
       - name: Validate Cursor plugin
         run: npm run validate:cursor-plugin
+
+      - name: Test skills bundle
+        run: node --test scripts/skills-bundle.test.mjs
+
+      - name: Validate skills bundle
+        id: bundle
+        run: node scripts/skills-bundle.mjs
+
+  publish:
+    needs: validate
+    concurrency:
+      group: skills-publish
+      queue: max
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SKILLS_PUBLISH_ENABLED == 'true'
+    environment: skills-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 256
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.SKILLS_IDENTITY_PROVIDER }}
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Sign and publish skills
+        env:
+          SKILLS_BUCKET: ${{ vars.SKILLS_BUCKET }}
+          SKILLS_SIGNING_KEY: ${{ vars.SKILLS_SIGNING_KEY }}
+          SKILLS_DIGEST: ${{ needs.validate.outputs.digest }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GOOGLE_TOKEN: ${{ steps.auth.outputs.auth_token }}
+        run: node scripts/publish-skills-bundle.mjs

@@ -74,3 +74,13 @@ If you think a new skill is needed, open an issue first or if you're at Sanity, 
 - [GitHub Issues](https://github.com/sanity-io/agent-toolkit/issues) for bugs and proposals
 - [Sanity Community (Discord)](https://www.sanity.io/community/join) for discussion
 - Sanity employees: **#rd-ai-growth** on Slack
+
+## Publishing skills
+
+Run `node scripts/skills-bundle.mjs` to validate the files committed at HEAD. Run `node --test scripts/skills-bundle.test.mjs` to compare them with your working tree.
+
+After validation on `main`, a separate job rebuilds the files from Git without installing packages. It checks that the contents match, signs them with Cloud KMS and uploads a single `skills.json` object to Cloud Storage. If main moves before signing, the older job fails. Check the newest run to confirm publication. To roll back a change, revert it on `main`. This publishes the earlier guidance with a new run number.
+
+Before enabling publication, protect the `skills-publish` environment and require review of changes to skills, scripts and workflows. Restrict Google Workload Identity Federation to this repository and owner by numeric ID, this CI workflow, the protected environment and pushes to `refs/heads/main`. Grant only signing on a dedicated EC_SIGN_P256_SHA256 key and create/delete on the single private object. Do not store service account keys in GitHub.
+
+Set the environment variables `SKILLS_IDENTITY_PROVIDER`, `SKILLS_SIGNING_KEY` (the full key version resource name) and `SKILLS_BUCKET`. Use a bucket name with 3–63 lowercase letters, digits or hyphens, starting and ending with a letter or digit. Set the repository variable `SKILLS_PUBLISH_ENABLED` to `true` last. The signed history lists up to 256 first-parent commits, starting with the release itself. Consumers can reject an update if their trusted commit is missing. Consumers should verify the signature over the exact UTF-8 `payload` string with a separately trusted public key, then check the bucket and run number before accepting the files.
