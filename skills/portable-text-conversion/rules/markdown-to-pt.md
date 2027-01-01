@@ -61,7 +61,7 @@ import {defineSchema, compileSchema} from '@portabletext/schema'
 const schema = compileSchema(defineSchema({
   styles: [{name: 'normal'}, {name: 'heading 1'}, {name: 'heading 2'}],
   decorators: [{name: 'strong'}, {name: 'em'}],
-  annotations: [{name: 'link'}],
+  annotations: [{name: 'link', fields: [{name: 'href', type: 'string'}, {name: 'title', type: 'string'}]}],
   lists: [{name: 'bullet'}, {name: 'number'}],
 }))
 
@@ -199,6 +199,5 @@ For Markdown sources, `@portabletext/markdown` is simpler and more direct.
 
 ## Reference
 
-- [@portabletext/markdown](https://github.com/portabletext/editor/tree/main/packages/markdown)
-- Part of the [portabletext/editor](https://github.com/portabletext/editor) monorepo
+- [@portabletext/markdown](https://github.com/portabletext/markdown)
 - Uses [markdown-it](https://github.com/markdown-it/markdown-it) internally
