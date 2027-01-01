@@ -2,7 +2,7 @@
 
 This is a collection of skills and resources that help AI agents build better with Sanity. Skills give agents opinionated, specific knowledge that goes beyond what they'd pick up from documentation or training data.
 
-Contributions are welcome, both from within Sanity and from the community. Before contributing, please read our [code of conduct](https://github.com/sanity-io/sanity/blob/current/CODE_OF_CONDUCT.md).
+Contributions are welcome, both from within Sanity and from the community. Before contributing, please read our [code of conduct](https://github.com/sanity-io/sanity/blob/main/CODE_OF_CONDUCT.md).
 
 ## What are skills?
 
